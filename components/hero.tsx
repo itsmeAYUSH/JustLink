@@ -1,87 +1,92 @@
-import { ArrowRight, Zap, Lock, Filter, Layers } from "lucide-react";
-import { ChromeIcon } from "@/components/icons";
+import { ArrowRight } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
+import { BrowserFrame } from "@/components/ui/browser-frame";
+import { DemoVideo } from "@/components/ui/demo-video";
+import { CLIPS } from "@/lib/clips";
 import { APP_URL } from "@/lib/config";
-import { HeroPreview } from "./hero-preview";
+
+const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
+const orb = (colour: string, extra?: CSSProperties) => ({ "--orb": colour, ...extra }) as CSSProperties;
+
+/** A word of the headline, rising into place after the ones before it. */
+function Word({ order, children }: { order: number; children: ReactNode }) {
+  return (
+    <span className="inline-block animate-rise" style={delay(80 + order * 80)}>
+      {children}
+    </span>
+  );
+}
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden pt-12 pb-24 lg:pt-20 lg:pb-32 bg-grid-pattern">
-      {/* Radial atmospheric glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 size-[650px] rounded-full bg-teal-500/10 blur-[130px] pointer-events-none" />
-      <div className="absolute top-1/3 right-1/4 size-[400px] rounded-full bg-amber-500/[0.06] blur-[110px] pointer-events-none" />
+    <section id="top" className="relative isolate overflow-x-clip pt-16 sm:pt-20 lg:pt-24">
+      {/* Three soft colours drifting behind the headline. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 overflow-hidden">
+        <div className="orb -top-56 -left-40 size-[42rem] animate-drift" style={orb("rgb(79 70 229 / 0.22)")} />
+        <div className="orb -top-40 -right-44 size-[38rem] animate-drift-slow" style={orb("rgb(255 122 89 / 0.24)")} />
+        <div
+          className="orb top-[22rem] left-1/4 size-[34rem] animate-drift"
+          style={orb("rgb(13 148 136 / 0.18)", { animationDelay: "-6s" })}
+        />
+      </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Top Eyebrow Pill */}
-        <div className="flex justify-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-950/40 px-3.5 py-1.5 text-xs font-medium text-teal-300 backdrop-blur-md shadow-[0_0_20px_-3px_rgba(45,212,191,0.25)]">
-            <span className="flex size-2 rounded-full bg-teal-400 animate-pulse" />
-            <span>JustLink 2.0 is live</span>
-            <span className="text-zinc-600">•</span>
-            <span className="text-zinc-400 flex items-center gap-1">
-              <Lock className="size-3 text-amber-400" />
-              PIN Vaults & Extension
-            </span>
-          </div>
+      <div className="shell text-center">
+        <h1 className="text-[clamp(2.5rem,6.2vw,4.75rem)] leading-[1.14] tracking-[-0.04em]">
+          <span className="block">
+            <Word order={0}>Save</Word> <Word order={1}>every</Word>{" "}
+            <Word order={2}>
+              <span className="relative inline-block">
+                link.
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 200 20"
+                  preserveAspectRatio="none"
+                  className="scribble absolute -bottom-[0.08em] left-0 h-[0.2em] w-full"
+                >
+                  <path
+                    d="M4 14C46 5 118 3 196 11"
+                    pathLength="1"
+                    fill="none"
+                    stroke="var(--color-accent)"
+                    strokeWidth="7"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+            </Word>
+          </span>
+          <span className="block">
+            <Word order={3}>Find</Word> <Word order={4}>it</Word> <Word order={5}>in</Word>{" "}
+            <Word order={6}>
+              <span className="grad inline-block">seconds.</span>
+            </Word>
+          </span>
+        </h1>
+
+        <p className="mx-auto mt-7 max-w-md animate-rise text-lg text-muted" style={delay(700)}>
+          A calm, visual home for your bookmarks.
+        </p>
+        <div className="mt-10 flex animate-rise flex-wrap items-center justify-center gap-3" style={delay(800)}>
+          <a href={APP_URL} className="btn btn-solid shine group px-7">
+            Start free
+            <ArrowRight className="size-4 transition-[translate] group-hover:translate-x-1" />
+          </a>
+          <a href="#demo" className="btn btn-outline px-7">
+            See how it works
+          </a>
         </div>
 
-        {/* Hero Title */}
-        <div className="mt-8 text-center max-w-4xl mx-auto">
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.1]">
-            Your digital memory,{" "}
-            <span className="bg-gradient-to-r from-teal-300 via-teal-200 to-emerald-400 bg-clip-text text-transparent">
-              curated with precision.
-            </span>
-          </h1>
-
-          <p className="mt-6 text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto font-normal leading-relaxed">
-            Stop losing tabs in bloated bookmark folders. JustLink captures full-fidelity previews,
-            strips tracking junk, organizes with powerful search syntax, and hides sensitive links behind{" "}
-            <span className="text-amber-300 font-medium">PIN-protected database vaults</span>.
-          </p>
-
-          {/* CTA Group */}
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-            <a
-              href={APP_URL}
-              className="group relative inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-teal-400 to-emerald-400 px-6 py-3.5 text-base font-semibold text-zinc-950 shadow-[0_0_35px_-5px_rgba(45,212,191,0.5)] transition-all hover:scale-[1.02] hover:shadow-[0_0_45px_-5px_rgba(45,212,191,0.7)]"
-            >
-              <span>Get Started Free</span>
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-            </a>
-
-            <a
-              href="#extension"
-              className="inline-flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-6 py-3.5 text-base font-medium text-white backdrop-blur-sm transition-all hover:bg-white/[0.08] hover:border-white/20"
-            >
-              <ChromeIcon className="size-4.5 text-teal-400" />
-              <span>Get Chrome Extension</span>
-            </a>
+        <div className="mt-16 animate-rise text-left sm:mt-20" style={delay(900)}>
+          <div className="tilt relative">
+            {/* Colour glowing out from behind the window. */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-8 top-8 bottom-0 -z-10 rounded-[3rem] bg-gradient-to-r from-primary via-secondary to-accent opacity-30 blur-3xl"
+            />
+            <BrowserFrame>
+              <DemoVideo clip={CLIPS.save} priority />
+            </BrowserFrame>
           </div>
-
-          {/* Value Badges */}
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs sm:text-sm text-zinc-400">
-            <div className="flex items-center gap-2">
-              <Zap className="size-4 text-teal-400" />
-              <span>1-Click Save with Metadata</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Lock className="size-4 text-amber-400" />
-              <span>Hardware-Isolated Vaults</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Filter className="size-4 text-teal-400" />
-              <span>Web Search Syntax (#tags, -exclude)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Layers className="size-4 text-teal-400" />
-              <span>Zero Tracking Stripping</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Live Interactive Dashboard Preview */}
-        <div id="preview" className="mt-16 sm:mt-20">
-          <HeroPreview />
         </div>
       </div>
     </section>

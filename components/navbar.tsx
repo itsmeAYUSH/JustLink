@@ -1,154 +1,105 @@
 "use client";
 
-import { useState } from "react";
-import { Bookmark, Lock, ArrowRight, Menu, X } from "lucide-react";
-import { ChromeIcon, GithubIcon } from "@/components/icons";
+import { useEffect, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { Logo } from "@/components/logo";
 import { APP_URL } from "@/lib/config";
 
+const LINKS = [
+  { href: "#demo", label: "Demo" },
+  { href: "#features", label: "Features" },
+  { href: "#faq", label: "FAQ" },
+];
+
+/** A solid white bar, with a three-colour line that fills as the page is read. */
 export function Navbar() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const progress = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const update = () => {
+      setScrolled(window.scrollY > 8);
+      const room = document.documentElement.scrollHeight - window.innerHeight;
+      if (progress.current) progress.current.style.scale = `${room > 0 ? Math.min(1, window.scrollY / room) : 0} 1`;
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/[0.07] bg-[#090a0d]/80 backdrop-blur-xl transition-all">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand Logo */}
-        <a href="#" className="flex items-center gap-2.5 group">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400/20 to-teal-500/10 border border-teal-500/30 text-teal-400 group-hover:border-teal-400/50 group-hover:scale-105 transition-all shadow-[0_0_20px_-3px_rgba(45,212,191,0.3)]">
-            <Bookmark className="size-4.5" />
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="font-semibold text-lg tracking-tight text-white">JustLink</span>
-            <span className="text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-300">
-              v2.0
-            </span>
-          </div>
+    <header
+      className={`sticky top-0 z-50 border-b bg-white transition-[border-color] ${
+        scrolled || open ? "border-line" : "border-transparent"
+      }`}
+    >
+      <div className="shell flex h-[4.5rem] items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
+        <a href="#top" aria-label="JustLink home" className="group justify-self-start py-2">
+          <Logo />
         </a>
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-400">
-          <a href="#features" className="hover:text-white transition-colors">
-            Features
-          </a>
-          <a href="#vault" className="flex items-center gap-1.5 hover:text-white transition-colors">
-            <Lock className="size-3.5 text-amber-400" />
-            <span>Locked Vault</span>
-          </a>
-          <a href="#extension" className="flex items-center gap-1.5 hover:text-white transition-colors">
-            <ChromeIcon className="size-3.5 text-teal-400" />
-            <span>Extension</span>
-          </a>
-          <a href="#syntax" className="hover:text-white transition-colors">
-            Search Syntax
-          </a>
-          <a href="#compare" className="hover:text-white transition-colors">
-            Comparison
-          </a>
-          <a href="#faq" className="hover:text-white transition-colors">
-            FAQ
-          </a>
+        <nav aria-label="Main" className="hidden items-center gap-10 md:flex">
+          {LINKS.map((link) => (
+            // An underline that grows from the left under the pointer.
+            <a
+              key={link.href}
+              href={link.href}
+              className="relative py-2.5 text-sm font-medium text-muted transition-[color] after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-accent after:transition-[scale] after:duration-300 hover:text-ink hover:after:scale-x-100"
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
 
-        {/* CTA Buttons */}
-        <div className="hidden sm:flex items-center gap-3">
-          <a
-            href="https://github.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-zinc-400 hover:text-white hover:bg-white/[0.08] transition-colors"
-            title="GitHub Repository"
-          >
-            <GithubIcon className="size-4.5" />
+        <div className="flex items-center gap-2 justify-self-end">
+          <a href={APP_URL} className="btn btn-solid h-10 px-5">
+            Open app
           </a>
-          <a
-            href="#preview"
-            className="text-sm font-medium text-zinc-300 hover:text-white px-3.5 py-2 transition-colors"
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-label="Menu"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="grid size-10 cursor-pointer place-items-center rounded-full md:hidden"
           >
-            Live Demo
-          </a>
-          <a
-            href={APP_URL}
-            className="group relative inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-teal-400 px-4 py-2 text-sm font-semibold text-zinc-950 shadow-[0_0_25px_-5px_rgba(45,212,191,0.4)] transition-all hover:scale-[1.02] hover:shadow-[0_0_35px_-5px_rgba(45,212,191,0.6)]"
-          >
-            <span>Open JustLink</span>
-            <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-          </a>
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
         </div>
-
-        {/* Mobile Hamburger */}
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden flex size-9 items-center justify-center rounded-lg border border-white/10 text-zinc-400 hover:text-white"
-          aria-label="Toggle menu"
-          aria-expanded={mobileMenuOpen}
-        >
-          {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-b border-white/10 bg-[#0c0d12] px-4 pt-3 pb-6 space-y-3">
-          <a
-            href="#features"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 text-base font-medium text-zinc-300 hover:text-white"
-          >
-            Features
-          </a>
-          <a
-            href="#vault"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2 px-3 py-2 text-base font-medium text-zinc-300 hover:text-white"
-          >
-            <Lock className="size-4 text-amber-400" />
-            <span>Locked Vault</span>
-          </a>
-          <a
-            href="#extension"
-            onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center gap-2 px-3 py-2 text-base font-medium text-zinc-300 hover:text-white"
-          >
-            <ChromeIcon className="size-4 text-teal-400" />
-            <span>Browser Extension</span>
-          </a>
-          <a
-            href="#syntax"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 text-base font-medium text-zinc-300 hover:text-white"
-          >
-            Search Syntax
-          </a>
-          <a
-            href="#compare"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 text-base font-medium text-zinc-300 hover:text-white"
-          >
-            Comparison
-          </a>
-          <a
-            href="#faq"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 text-base font-medium text-zinc-300 hover:text-white"
-          >
-            FAQ
-          </a>
-          <div className="pt-2 flex flex-col gap-2">
+      <div
+        ref={progress}
+        aria-hidden="true"
+        className="absolute inset-x-0 -bottom-px h-[3px] origin-left scale-x-0 bg-gradient-to-r from-primary via-secondary to-accent"
+      />
+
+      {open && (
+        <nav id="mobile-menu" aria-label="Mobile" className="shell absolute inset-x-0 top-full border-b border-line bg-white pb-4 md:hidden">
+          {LINKS.map((link, index) => (
             <a
-              href="#preview"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] py-2.5 text-sm font-medium text-zinc-200 hover:bg-white/[0.06]"
+              key={link.href}
+              href={link.href}
+              onClick={() => setOpen(false)}
+              style={{ animationDelay: `${index * 60}ms` }}
+              className="block animate-rise border-t border-line py-4 text-lg font-semibold"
             >
-              Live Demo
+              {link.label}
             </a>
-            <a
-              href={APP_URL}
-              className="flex items-center justify-center gap-2 rounded-xl bg-teal-400 py-2.5 text-sm font-semibold text-zinc-950"
-            >
-              <span>Get Started</span>
-              <ArrowRight className="size-4" />
-            </a>
-          </div>
-        </div>
+          ))}
+        </nav>
       )}
     </header>
   );

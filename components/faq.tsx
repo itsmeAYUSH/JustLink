@@ -1,70 +1,74 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, HelpCircle } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Reveal } from "@/components/ui/reveal";
+
+const FAQS = [
+  { q: "Can I bring my bookmarks?", a: "Yes, from the major browsers, Raindrop, Pocket, linkding or a list of URLs." },
+  { q: "How private are locked folders?", a: "The database hides them until you enter your PIN. It isn’t encryption." },
+  { q: "Do I need the extension?", a: "No. It just makes saving quicker in Chrome and Edge." },
+  { q: "Can I take my links out?", a: "Any time, as HTML or JSON." },
+];
 
 export function FAQ() {
-  const faqs = [
-    {
-      q: "What makes Locked Folders different from a password-protected folder?",
-      a: "Most bookmark managers only hide locked items using CSS in the frontend. If someone inspects the network requests or views localStorage, the data is visible. In JustLink, locked folders are enforced at the PostgreSQL database level using Supabase Row Level Security (RLS). The database will refuse to return rows for locked links until the active browser session passes the vault PIN check.",
-    },
-    {
-      q: "How does the Chrome/Edge extension capture metadata from private sites?",
-      a: "When you click 'Save to JustLink' or press Alt+Shift+S, the extension takes a snapshot of the page's current <head> element directly inside your browser. Because your browser has already logged in or passed any Cloudflare/bot verification, JustLink gets the genuine title, OpenGraph preview, and keywords without getting blocked with a 403 Forbidden.",
-    },
-    {
-      q: "How do I migrate my existing bookmarks from Chrome or Raindrop?",
-      a: "JustLink supports universal HTML and JSON bookmarks import. In your browser or bookmark app, click 'Export Bookmarks', then in JustLink simply upload the file. Folders become collections, tags and creation dates are preserved, and preview images are scraped in the background.",
-    },
-    {
-      q: "How does the Images toggle work?",
-      a: "In the dashboard toolbar, click 'Images: On/Minimal'. When toggled off, JustLink replaces heavy thumbnail images with high-contrast, clean typography placeholders showing the domain and title. This is ideal for work environments, low-bandwidth connections, or users who prefer a distraction-free layout.",
-    },
-    {
-      q: "Is JustLink open source and self-hostable?",
-      a: "Yes! JustLink is built on Next.js 15, Turborepo, and Supabase. You can clone the repository, run the SQL migrations in Supabase, and deploy to Vercel or your own server in minutes.",
-    },
-  ];
-
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [open, setOpen] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="relative py-20 lg:py-28 overflow-hidden border-t border-white/[0.06]">
-      <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-950/40 px-3.5 py-1 text-xs font-medium text-teal-300">
-            <HelpCircle className="size-3.5" />
-            <span>Got Questions?</span>
-          </div>
-          <h2 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight text-white">
-            Frequently Asked Questions
+    <section id="faq" className="shell py-24 sm:py-32 lg:py-40">
+      {/* Heading in the first third, questions in the rest. */}
+      <div className="grid gap-12 lg:grid-cols-3 lg:gap-10">
+        <Reveal>
+          <h2 className="heading">
+            Questions<span className="text-accent">?</span>
           </h2>
-        </div>
+        </Reveal>
 
-        <div className="mt-12 divide-y divide-white/[0.08]">
-          {faqs.map((faq, i) => {
-            const isOpen = openIndex === i;
+        <div className="space-y-3 lg:col-span-2">
+          {FAQS.map((faq, i) => {
+            const expanded = open === i;
             return (
-              <div key={i} className="py-5">
-                <button
-                  onClick={() => setOpenIndex(isOpen ? null : i)}
-                  aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between text-left text-base font-semibold text-zinc-100 hover:text-teal-300 transition-colors"
+              <Reveal key={faq.q} delay={i * 80}>
+                <div
+                  className={`rounded-3xl border transition-[background-color,border-color] duration-300 ${
+                    expanded ? "border-transparent bg-primary-soft" : "border-line hover:border-primary/50"
+                  }`}
                 >
-                  <span>{faq.q}</span>
-                  <ChevronDown
-                    className={`size-5 text-zinc-400 transition-transform duration-200 ${
-                      isOpen ? "rotate-180 text-teal-400" : ""
+                  <h3>
+                    <button
+                      type="button"
+                      id={`faq-q-${i}`}
+                      aria-expanded={expanded}
+                      aria-controls={`faq-a-${i}`}
+                      onClick={() => setOpen(expanded ? null : i)}
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-3xl py-5 pr-4 pl-6 text-left text-base font-semibold sm:text-lg"
+                    >
+                      {faq.q}
+                      <span
+                        className={`grid size-10 shrink-0 place-items-center rounded-full transition-[background-color,color,rotate] duration-300 ${
+                          expanded ? "rotate-45 bg-primary text-white" : "bg-primary-soft text-primary"
+                        }`}
+                      >
+                        <Plus aria-hidden="true" className="size-5" />
+                      </span>
+                    </button>
+                  </h3>
+                  {/* Grid rows animate from nothing to the answer's own height. */}
+                  <div
+                    id={`faq-a-${i}`}
+                    role="region"
+                    aria-labelledby={`faq-q-${i}`}
+                    inert={!expanded}
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                      expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                     }`}
-                  />
-                </button>
-                {isOpen && (
-                  <p className="mt-3 text-sm text-zinc-400 leading-relaxed pr-6">
-                    {faq.a}
-                  </p>
-                )}
-              </div>
+                  >
+                    <div className="overflow-hidden">
+                      <p className="max-w-lg px-6 pb-6 text-muted">{faq.a}</p>
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
             );
           })}
         </div>

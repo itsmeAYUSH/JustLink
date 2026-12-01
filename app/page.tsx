@@ -1,27 +1,24 @@
 import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
-import { VaultDemo } from "@/components/vault-demo";
-import { ExtensionShowcase } from "@/components/extension-showcase";
-import { BentoFeatures } from "@/components/bento-features";
-import { Comparison } from "@/components/comparison";
+import { Showcase } from "@/components/showcase";
+import { Features } from "@/components/features";
 import { FAQ } from "@/components/faq";
-import { CTABanner } from "@/components/cta-banner";
+import { CTA } from "@/components/cta";
 import { Footer } from "@/components/footer";
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#090a0d] text-[#f4f4f6]">
+    <>
       <Navbar />
-      <main>
+      {/* Keeps the soft glows that spill past the edges from scrolling a phone sideways. */}
+      <main className="overflow-x-clip">
         <Hero />
-        <VaultDemo />
-        <ExtensionShowcase />
-        <BentoFeatures />
-        <Comparison />
+        <Showcase />
+        <Features />
         <FAQ />
-        <CTABanner />
+        <CTA />
       </main>
       <Footer />
-    </div>
+    </>
   );
 }
