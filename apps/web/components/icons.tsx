@@ -219,6 +219,15 @@ export const RestoreIcon = (props: IconProps) => (
   </Icon>
 );
 
+export const RefreshIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M20.5 12a8.5 8.5 0 0 1-15 5.5" />
+    <path d="M3.5 12a8.5 8.5 0 0 1 15-5.5" />
+    <path d="M18.5 2.5v4h-4" />
+    <path d="M5.5 21.5v-4h4" />
+  </Icon>
+);
+
 export const ExternalLinkIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M14 4h6v6" />

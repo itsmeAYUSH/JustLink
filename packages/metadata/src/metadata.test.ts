@@ -115,6 +115,39 @@ describe("parseMetadata", () => {
     expect(fallback.keywords).toEqual([]);
   });
 
+  it("falls back to the JSON-LD thumbnail when there's no og:image", () => {
+    const video = parseMetadata(
+      `<script type="application/ld+json">{ broken</script>
+       <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject",
+         "name":"Clip","thumbnailUrl":["/thumbs/1.jpg","/thumbs/2.jpg"]}</script>`,
+      "https://example.org/videos/1/",
+    );
+    expect(video.image).toBe("https://example.org/thumbs/1.jpg");
+
+    const graph = parseMetadata(
+      `<script type="application/ld+json">{"@graph":[{"@type":"WebSite"},
+         {"@type":"Article","image":{"@type":"ImageObject","url":"https://cdn.example.org/a.png"}}]}</script>`,
+      "https://example.org/",
+    );
+    expect(graph.image).toBe("https://cdn.example.org/a.png");
+
+    const preferOg = parseMetadata(
+      `<meta property="og:image" content="/og.png">
+       <script type="application/ld+json">{"thumbnailUrl":"/thumb.jpg"}</script>`,
+      "https://example.org/",
+    );
+    expect(preferOg.image).toBe("https://example.org/og.png");
+  });
+
+  it("falls back to itemprop thumbnailUrl", () => {
+    expect(parseMetadata(`<meta itemprop="thumbnailUrl" content="/t.jpg">`, "https://example.org/").image).toBe(
+      "https://example.org/t.jpg",
+    );
+    expect(parseMetadata(`<link itemprop="thumbnailUrl" href="/l.jpg">`, "https://example.org/").image).toBe(
+      "https://example.org/l.jpg",
+    );
+  });
+
   it("never returns javascript: URLs", () => {
     const evil = parseMetadata(
       `<meta property="og:image" content="javascript:alert(1)"><link rel="icon" href="data:image/png;base64,AAA">`,

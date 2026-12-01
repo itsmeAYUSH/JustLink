@@ -103,7 +103,23 @@ export async function saveLink(
   }
   if (existing) return { status: "exists", link: existing };
 
-  const columns = (input.page && columnsFromSnapshot(url, input.page)) ?? (await scrape(url));
+  let columns = (input.page && columnsFromSnapshot(url, input.page)) || null;
+  if (!columns) {
+    columns = await scrape(url);
+  } else if (!columns.image) {
+    // The page as the browser saw it had no image (a single-page app that dropped its
+    // og:image, a page still loading): the page as served may have one.
+    const fetched = await scrape(url);
+    if ("image" in fetched && fetched.image) {
+      columns = {
+        ...columns,
+        image: fetched.image,
+        image_alt: fetched.image_alt ?? null,
+        image_width: fetched.image_width ?? null,
+        image_height: fetched.image_height ?? null,
+      };
+    }
+  }
   const { data, error } = await supabase
     .from("links")
     .insert({ ...columns, url, url_normalized: key, user_id: userId, collection_id: input.collectionId ?? null })

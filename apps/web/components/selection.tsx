@@ -1,10 +1,20 @@
 "use client";
 
 import { createContext, use, useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { deleteLinksForever, restoreLinks, trashLinks, type LinksActionState } from "@/app/actions";
+import { deleteLinksForever, refreshPreviews, restoreLinks, trashLinks, type LinksActionState } from "@/app/actions";
 import { hasExtension, openTabsWithExtension } from "@/lib/extension-bridge";
 import { DeleteDialog } from "./delete-dialog";
-import { AlertIcon, CheckIcon, CheckSquareIcon, ExternalLinkIcon, RestoreIcon, SpinnerIcon, TrashIcon, XIcon } from "./icons";
+import {
+  AlertIcon,
+  CheckIcon,
+  CheckSquareIcon,
+  ExternalLinkIcon,
+  RefreshIcon,
+  RestoreIcon,
+  SpinnerIcon,
+  TrashIcon,
+  XIcon,
+} from "./icons";
 import { MoveToFolderButton } from "./folders";
 import { undoTrash } from "./link-trash-buttons";
 import { idsFormData, useToast } from "./toast";
@@ -237,6 +247,7 @@ function BulkActionBar({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const [working, startTransition] = useTransition();
+  const [refreshing, startRefresh] = useTransition();
   const [error, setError] = useState<string | null>(null);
   // Links the browser's pop-up blocker stopped last time, so "Open" can finish the job.
   const [blockedIds, setBlockedIds] = useState<string[]>([]);
@@ -256,7 +267,7 @@ function BulkActionBar({
   const allSelected = count > 0 && count === total;
   const stillBlocked = selected.filter((item) => blockedIds.includes(item.id));
   const shown = selected.slice(0, 3);
-  const busy = working || deleting;
+  const busy = working || deleting || refreshing;
 
   // Ask once whether the extension is installed, so "Open" can use it straight away.
   useEffect(() => {
@@ -295,6 +306,18 @@ function BulkActionBar({
         message: moved === 1 ? "Moved 1 link to Trash" : `Moved ${moved} links to Trash`,
         action: undoTrash(ids),
       });
+    });
+  }
+
+  /** Fetched again in the background; the "Fetching previews" banner shows the progress. */
+  function refetchPreviews() {
+    setError(null);
+    startRefresh(async () => {
+      const result = await refreshPreviews(null, idsFormData(ids));
+      if (result?.error) return setError(result.error);
+      onDone();
+      const queued = result?.count ?? ids.length;
+      toast.show({ message: queued === 1 ? "Refreshing 1 preview…" : `Refreshing ${queued} previews…` });
     });
   }
 
@@ -378,6 +401,16 @@ function BulkActionBar({
                 onMoved={onDone}
                 className={`${barButton} text-ink hover:bg-subtle focus-visible:ring-brand/40`}
               />
+              <button
+                type="button"
+                onClick={refetchPreviews}
+                disabled={count === 0 || busy}
+                title="Fetch the title, description and image of each selected link again"
+                className={`${barButton} text-ink hover:bg-subtle focus-visible:ring-brand/40`}
+              >
+                {refreshing ? <SpinnerIcon className="size-4" /> : <RefreshIcon className="size-4" />}
+                Refresh previews
+              </button>
               <button
                 type="button"
                 onClick={moveToTrash}

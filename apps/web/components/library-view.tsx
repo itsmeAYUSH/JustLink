@@ -106,6 +106,8 @@ export function LibraryView({
   const canAddLinks = !lockedAway && (Boolean(prefillUrl) || inFolders);
   // For multi-select: Shift-click ranges, "Select all" and the delete confirmation.
   const selectable = links.map((link) => ({ id: link.id, title: displayTitle(link), url: link.url }));
+  // The counts leave locked folders out, so an open locked folder counts its own waiting links.
+  const pending = Math.max(stats.pending, links.filter((link) => link.fetch_status === "pending").length);
 
   const header = (
     <>
@@ -142,7 +144,7 @@ export function LibraryView({
           </section>
         )}
 
-        {stats.pending > 0 && <PendingBanner count={stats.pending} />}
+        {pending > 0 && <PendingBanner count={pending} />}
 
         {current?.is_locked && !lockedAway && <FolderSession key={current.id} folderId={current.id} />}
 

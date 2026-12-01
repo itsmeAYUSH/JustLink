@@ -343,6 +343,29 @@ export async function emptyTrash(): Promise<LinksActionState> {
   return { count: count ?? 0 };
 }
 
+/**
+ * Fetches the selected links' previews again, in the background: for previews saved
+ * while a site showed an age check, a bot check or an error page instead of the page.
+ */
+export async function refreshPreviews(_prev: LinksActionState, formData: FormData): Promise<LinksActionState> {
+  const ids = linkIds(formData);
+  if (!Array.isArray(ids)) return ids;
+  const { supabase } = await requireUser();
+
+  const { error, count } = await supabase
+    .from("links")
+    .update({ fetch_status: "pending", fetch_error: null }, { count: "exact" })
+    .in("id", ids)
+    .is("deleted_at", null);
+  if (error) return { error: `Couldn't refresh ${ids.length === 1 ? "this preview" : "these previews"}: ${error.message}` };
+  if (count === 0) return { error: LOCKED_AGAIN };
+
+  after(() => processPendingLinks(supabase));
+  refresh();
+  for (const id of ids) revalidatePath(`/links/${id}`);
+  return { count: count ?? ids.length };
+}
+
 /** Fetches previews for links still marked 'pending' (from an import) in the background. */
 export async function fetchPendingPreviews(): Promise<void> {
   const { supabase } = await requireUser();

@@ -38,6 +38,54 @@ function unique(values: string[]): string[] {
   return out.slice(0, 50);
 }
 
+/** The URL in a schema.org image value: a string, an ImageObject, or a list of either. */
+function imageUrlOf(value: unknown, depth = 0): string | null {
+  if (depth > 3 || value == null) return null;
+  if (typeof value === "string") return clean(value);
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const url = imageUrlOf(item, depth + 1);
+      if (url) return url;
+    }
+    return null;
+  }
+  if (typeof value === "object") {
+    const object = value as Record<string, unknown>;
+    return imageUrlOf(object.url ?? object.contentUrl, depth + 1);
+  }
+  return null;
+}
+
+/**
+ * The first image in the page's JSON-LD (schema.org): a video's `thumbnailUrl`, or
+ * any item's `image`. Video sites often publish their thumbnail only there.
+ */
+function jsonLdImage($: CheerioAPI): string | null {
+  const items: unknown[] = [];
+  $('script[type="application/ld+json"]').each((_, el) => {
+    try {
+      const data: unknown = JSON.parse($(el).text());
+      const list = Array.isArray(data) ? data : [data];
+      for (const item of list) {
+        items.push(item);
+        const graph = (item as { "@graph"?: unknown } | null)?.["@graph"];
+        if (Array.isArray(graph)) items.push(...graph);
+      }
+    } catch {
+      // Broken JSON-LD is common; skip it.
+    }
+  });
+
+  for (const key of ["thumbnailUrl", "image"] as const) {
+    for (const item of items) {
+      if (typeof item !== "object" || item === null) continue;
+      const url = imageUrlOf((item as Record<string, unknown>)[key]);
+      if (url) return url;
+    }
+  }
+  return null;
+}
+
 /** Picks the best favicon: an SVG or the largest sized `rel="icon"`, then apple-touch-icon, then /favicon.ico. */
 function pickFavicon($: CheerioAPI, pageUrl: string): string | null {
   type Candidate = { href: string; score: number };
@@ -114,7 +162,10 @@ export function parseMetadata(html: string, pageUrl: string): ParsedMetadata {
 
     image: resolve(
       first("og:image", "og:image:url", "og:image:secure_url", "twitter:image", "twitter:image:src") ??
-        linkHref("image_src"),
+        linkHref("image_src") ??
+        first("thumbnailurl") ??
+        ($('link[itemprop="thumbnailUrl"][href]').first().attr("href") || null) ??
+        jsonLdImage($),
     ),
     imageAlt: first("og:image:alt", "twitter:image:alt"),
     imageWidth: toInt(first("og:image:width")),
