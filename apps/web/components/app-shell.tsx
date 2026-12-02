@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { APP_NAME } from "@/lib/brand";
 import { SIDEBAR_COLLAPSED_COOKIE } from "@/lib/preferences";
-import { ImportIcon, LinkIcon, MenuIcon, PanelLeftIcon, XIcon } from "./icons";
+import { openPalette } from "./command-palette";
+import { LogoMark } from "./logo";
+import { ImportIcon, MenuIcon, SearchIcon, PanelLeftIcon, XIcon } from "./icons";
 
 /** From this width (Tailwind's lg) the sidebar sits beside the page; below it, it's a drawer. */
 const DESKTOP = "(min-width: 1024px)";
@@ -25,11 +27,9 @@ function useIsDesktop(): boolean {
 
 function Brand({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className={`items-center gap-2 text-[15px] font-semibold tracking-tight text-ink ${className}`}>
-      <span className="grid size-7 place-items-center rounded-lg bg-brand text-on-brand">
-        <LinkIcon className="size-4" strokeWidth={2.2} />
-      </span>
-      {APP_NAME}
+    <Link href="/" className={`items-center gap-2 text-ink ${className}`}>
+      <LogoMark className="size-7" />
+      <span className="text-[17px] font-bold tracking-[-0.04em]">{APP_NAME.toLowerCase()}</span>
     </Link>
   );
 }
@@ -142,7 +142,7 @@ export function AppShell({
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-line bg-canvas/85 backdrop-blur-md">
+        <header className="sticky top-0 z-30 bg-canvas/85 backdrop-blur-md">
           <div className="flex h-14 items-center gap-1.5 px-3 sm:px-4 lg:px-6">
             <button
               type="button"
@@ -191,6 +191,17 @@ export function AppShell({
             ) : (
               <div className="flex-1" />
             )}
+            <button
+              type="button"
+              onClick={openPalette}
+              aria-label="Open the command menu"
+              title="Command menu (Ctrl+K)"
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 py-1.5 text-sm text-muted sm:w-60 lg:w-72 transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none"
+            >
+              <SearchIcon className="size-3.5" />
+              <span className="hidden flex-1 text-left sm:inline">Jump to…</span>
+              <kbd className="hidden rounded border border-line px-1 text-[11px] sm:inline">Ctrl K</kbd>
+            </button>
             <Link
               href="/import-export"
               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm text-muted transition-colors hover:bg-subtle hover:text-ink"

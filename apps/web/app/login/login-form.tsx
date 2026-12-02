@@ -74,8 +74,8 @@ type Score = 0 | 1 | 2 | 3 | 4;
 
 const strengthLevels: Record<Score, { label: string; bar: string; text: string }> = {
   0: { label: "Too short", bar: "bg-danger", text: "text-danger" },
-  1: { label: "Weak", bar: "bg-accent", text: "text-accent" },
-  2: { label: "Fair", bar: "bg-accent", text: "text-accent" },
+  1: { label: "Weak", bar: "bg-accent", text: "text-accent-ink" },
+  2: { label: "Fair", bar: "bg-accent", text: "text-accent-ink" },
   3: { label: "Good", bar: "bg-brand", text: "text-brand" },
   4: { label: "Strong", bar: "bg-brand", text: "text-brand" },
 };
@@ -298,7 +298,7 @@ export function LoginForm({
           footer={
             <>
               {capsLock && (
-                <p className="flex items-center gap-1.5 text-[13px] text-accent motion-safe:animate-fade-down">
+                <p className="flex items-center gap-1.5 text-[13px] text-accent-ink motion-safe:animate-fade-down">
                   <CapsLockIcon className="size-4" />
                   Caps Lock is on
                 </p>
@@ -325,7 +325,7 @@ export function LoginForm({
         {serverError?.title && (
           <div
             role="alert"
-            className="flex gap-3 rounded-xl border border-danger/30 bg-danger-soft/90 p-3.5 motion-safe:animate-fade-down"
+            className="flex gap-3 rounded-lg border border-danger/30 bg-danger-soft/90 p-3.5 motion-safe:animate-fade-down"
           >
             <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-danger-soft text-danger">
               <AlertIcon className="size-[18px]" />
@@ -350,7 +350,7 @@ export function LoginForm({
         <button
           type="submit"
           disabled={isPending}
-          className="group relative flex h-12 w-full shorter:h-11 items-center justify-center gap-2 rounded-xl bg-brand text-[15px] font-semibold text-on-brand transition-colors hover:bg-brand/90 focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:outline-none active:scale-[0.99] disabled:cursor-wait disabled:opacity-80"
+          className="group relative flex h-12 w-full shorter:h-11 items-center justify-center gap-2 rounded-lg bg-brand text-[15px] font-semibold text-on-brand transition-colors hover:bg-brand/90 focus-visible:ring-4 focus-visible:ring-brand/30 focus-visible:outline-none active:scale-[0.99] disabled:cursor-wait disabled:opacity-80"
         >
           {isPending ? (
             <>
@@ -389,7 +389,7 @@ function ModeSwitch({ mode, onChange }: { mode: AuthMode; onChange: (mode: AuthM
     <div
       role="group"
       aria-label="Sign in or create an account"
-      className="relative mt-7 grid grid-cols-2 rounded-xl bg-subtle p-1 shorter:mt-5"
+      className="relative mt-7 grid grid-cols-2 rounded-lg bg-subtle p-1 shorter:mt-5"
     >
       {/* Sliding highlight behind the active option. */}
       <span
@@ -441,7 +441,7 @@ function TextField({ id, label, icon, error, invalid, inputRef, trailing, footer
           id={id}
           aria-invalid={invalid || undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`auth-input peer h-12 w-full shorter:h-11 rounded-xl border bg-canvas pl-11 text-[15px] text-ink transition outline-none placeholder:text-muted/80 focus:bg-surface focus:ring-4 ${
+          className={`auth-input peer h-12 w-full shorter:h-11 rounded-lg border bg-canvas pl-11 text-[15px] text-ink transition outline-none placeholder:text-muted/80 focus:bg-surface focus:ring-4 ${
             trailing ? "pr-12" : "pr-4"
           } ${
             invalid
@@ -474,7 +474,7 @@ function CheckEmail({ email, onBack }: { email: string; onBack: () => void }) {
   return (
     <div className="text-center motion-safe:animate-fade-up" role="status">
       <div className="relative mx-auto w-fit">
-        <span className="relative grid size-16 place-items-center rounded-2xl bg-brand-soft text-brand">
+        <span className="relative grid size-16 place-items-center rounded-xl bg-brand-soft text-brand">
           <MailIcon className="size-7" />
         </span>
       </div>
@@ -484,7 +484,7 @@ function CheckEmail({ email, onBack }: { email: string; onBack: () => void }) {
         <br />
         <span className="font-medium break-all text-ink">{email}</span>
       </p>
-      <ol className="mt-7 space-y-3 rounded-xl border border-line bg-subtle p-4 text-left text-[13px] text-muted">
+      <ol className="mt-7 space-y-3 rounded-lg border border-line bg-subtle p-4 text-left text-[13px] text-muted">
         {[
           `Open the email from ${APP_NAME}.`,
           "Click the confirmation link. It signs you in.",

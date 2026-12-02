@@ -7,6 +7,7 @@ import { lockNow } from "@/app/vault-actions";
 import { FOLDER_ICONS } from "@/lib/folders";
 import { TRASH_DAYS } from "@/lib/links";
 import { DeleteDialog } from "./delete-dialog";
+import { CustomEmoji } from "./custom-emoji";
 import { CheckIcon, CopyIcon, LinkIcon, MoreIcon, PencilIcon, SpinnerIcon, TrashIcon, XIcon } from "./icons";
 import { useToast } from "./toast";
 import { useVault } from "./vault";
@@ -171,7 +172,7 @@ export function FolderMenu({
         popover="auto"
         role="menu"
         aria-label="Folder options"
-        className="fixed inset-auto m-0 w-64 rounded-xl border border-line bg-surface p-1.5 text-left text-sm font-normal text-ink shadow-2xl"
+        className="fixed inset-auto m-0 w-64 rounded-lg border border-line bg-surface p-1.5 text-left text-sm font-normal text-ink shadow-2xl"
       >
         <button type="button" role="menuitem" className={item} onClick={() => void openRename()}>
           <PencilIcon className="size-4 text-muted" />
@@ -335,7 +336,7 @@ function RenameDialog({
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-surface p-0 text-left text-base font-normal text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm open:motion-safe:animate-fade-up"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-line bg-surface p-0 text-left text-base font-normal text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm open:motion-safe:animate-fade-up"
     >
       <form action={formAction} className="p-6">
         <input type="hidden" name="id" value={folder.id} />
@@ -356,7 +357,7 @@ function RenameDialog({
         <div className="mt-4 flex gap-2">
           <span
             aria-hidden="true"
-            className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-subtle text-xl"
+            className="grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-subtle text-xl"
           >
             {icon}
           </span>
@@ -367,7 +368,7 @@ function RenameDialog({
             maxLength={60}
             aria-label="Folder name"
             autoComplete="off"
-            className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/15"
+            className="h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-sm outline-none focus:border-brand focus:ring-4 focus:ring-brand/15"
           />
         </div>
         <div role="radiogroup" aria-label="Folder icon" className="mt-2 flex flex-wrap gap-1">
@@ -387,6 +388,7 @@ function RenameDialog({
             </button>
           ))}
         </div>
+        <CustomEmoji onPick={setIcon} />
         {state.status === "error" && <p className="mt-3 text-sm text-danger">{state.message}</p>}
         <div className="mt-6 flex justify-end gap-2">
           <button

@@ -1,44 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
 import { FallbackImage } from "@/components/fallback-image";
 import { Favicon, ImagePlaceholder } from "@/components/link-card";
 import { APP_NAME } from "@/lib/brand";
 import { hostname } from "@/lib/links";
-import { createClient } from "@/lib/supabase/server";
-
-type SharedLink = {
-  id: string;
-  url: string;
-  title: string | null;
-  description: string | null;
-  image: string | null;
-  image_alt: string | null;
-  favicon: string | null;
-  site_name: string | null;
-  theme_color: string | null;
-  tags: string[];
-};
-
-type SharedCollection = { name: string; icon: string; links: SharedLink[] };
-
-const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
-
-/** Reads a public collection through a security-definer function: no login needed. */
-const getShared = cache(async (shareId: string): Promise<SharedCollection | null> => {
-  if (!UUID.test(shareId)) return null;
-  const supabase = await createClient();
-  const { data } = await supabase.rpc("get_shared_collection", { p_share_id: shareId });
-  return (data as SharedCollection | null) ?? null;
-});
+import { getShared } from "@/lib/shared";
 
 export async function generateMetadata({ params }: PageProps<"/s/[shareId]">): Promise<Metadata> {
   const shared = await getShared((await params).shareId);
-  if (!shared) return { title: "Folder not found" };
+  if (!shared) return { title: "Folder not found", robots: { index: false } };
+  const title = `${shared.icon} ${shared.name}`;
+  const first = shared.links.find((link) => link.title)?.title;
+  const count = shared.links.length;
+  const description = `${count} ${count === 1 ? "link" : "links"} shared with ${APP_NAME}${first ? `, including "${first}"` : ""}.`;
   return {
-    title: `${shared.icon} ${shared.name}`,
-    description: `${shared.links.length} links shared with ${APP_NAME}`,
+    title,
+    description,
+    // A shared folder is for the people it was sent to, not for search results.
+    robots: { index: false, follow: true },
+    openGraph: { type: "website", title, description, siteName: APP_NAME },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -57,7 +39,7 @@ export default async function SharedCollectionPage({ params }: PageProps<"/s/[sh
       </header>
 
       {shared.links.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line p-12 text-center text-sm text-muted">
+        <p className="rounded-lg border border-dashed border-line p-12 text-center text-sm text-muted">
           This collection is empty.
         </p>
       ) : (
@@ -68,7 +50,7 @@ export default async function SharedCollectionPage({ params }: PageProps<"/s/[sh
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition hover:-translate-y-0.5 hover:shadow-md"
+              className="group flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition hover:-translate-y-0.5 hover:shadow-md"
             >
               <div className="aspect-[1.91/1] overflow-hidden border-b border-line">
                 <FallbackImage

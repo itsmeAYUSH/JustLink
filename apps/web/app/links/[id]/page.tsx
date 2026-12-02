@@ -101,9 +101,7 @@ export default async function LinkPage({ params }: PageProps<"/links/[id]">) {
               ? "/?filter=trash"
               : collection
                 ? `/?collection=${collection.id}`
-                : link.is_archived
-                  ? "/?filter=archived"
-                  : "/"
+                : "/"
           }
           className="mb-4 inline-block text-sm text-muted hover:text-ink"
         >
@@ -112,15 +110,13 @@ export default async function LinkPage({ params }: PageProps<"/links/[id]">) {
             ? "🗑 Trash"
             : collection
               ? `${collection.icon} ${collection.name}`
-              : link.is_archived
-                ? "Archive"
-                : "All links"}
+              : "All links"}
         </Link>
 
         {link.deleted_at && (
           <div
             role="status"
-            className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface p-4 text-sm text-muted"
+            className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-4 text-sm text-muted"
           >
             <p className="min-w-60 flex-1">
               <strong className="font-semibold">This link is in the Trash.</strong> {trashCountdown(link.deleted_at)} (
@@ -133,7 +129,7 @@ export default async function LinkPage({ params }: PageProps<"/links/[id]">) {
           </div>
         )}
 
-        <article className="overflow-hidden rounded-xl border border-line bg-surface">
+        <article className="overflow-hidden rounded-lg border border-line bg-surface">
           <div className="aspect-[1.91/1] max-h-[420px] w-full overflow-hidden border-b border-line">
             {hideImages ? (
               <ImagePlaceholder link={link} />
@@ -151,9 +147,6 @@ export default async function LinkPage({ params }: PageProps<"/links/[id]">) {
             <div className="flex items-center gap-2 text-sm text-muted">
               <Favicon src={link.favicon} className="size-5" />
               <span>{link.site_name ?? hostname(link.url)}</span>
-              {link.is_archived && (
-                <span className="rounded-md bg-subtle px-1.5 py-0.5 text-xs">Archived</span>
-              )}
               <LinkActions link={link} className="ml-auto" />
             </div>
 
@@ -210,7 +203,7 @@ export default async function LinkPage({ params }: PageProps<"/links/[id]">) {
           </div>
         </article>
 
-        <section className="mt-8 rounded-xl border border-line bg-surface p-6">
+        <section className="mt-8 rounded-lg border border-line bg-surface p-6">
           <h2 className="mb-4 font-semibold">Edit</h2>
           {/* Pass only what the form needs: the client bundle shouldn't receive meta_tags etc. */}
           <LinkEditor
@@ -229,7 +222,7 @@ export default async function LinkPage({ params }: PageProps<"/links/[id]">) {
           />
         </section>
 
-        <section className="mt-8 rounded-xl border border-line bg-surface p-6">
+        <section className="mt-8 rounded-lg border border-line bg-surface p-6">
           <h2 className="mb-2 font-semibold">Details</h2>
           <dl className="divide-y divide-line">
             <Row label="URL">
@@ -286,7 +279,7 @@ export default async function LinkPage({ params }: PageProps<"/links/[id]">) {
           </dl>
         </section>
 
-        <section className="mt-8 rounded-xl border border-line bg-surface">
+        <section className="mt-8 rounded-lg border border-line bg-surface">
           <details open={metaTags.length <= 30}>
             <summary className="cursor-pointer select-none p-6 font-semibold">
               All meta tags <span className="font-normal text-muted">({metaTags.length})</span>

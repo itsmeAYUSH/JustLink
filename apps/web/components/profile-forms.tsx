@@ -23,7 +23,7 @@ import { SetupPin, UnlockPin, useVault } from "./vault";
 const idle: ProfileState = { status: "idle" };
 
 const field =
-  "h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-sm outline-none transition placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15";
+  "h-11 w-full rounded-lg border border-line bg-surface px-3.5 text-sm outline-none transition placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15";
 
 const secondaryButton =
   "inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-subtle disabled:opacity-60";
@@ -45,7 +45,7 @@ function Section({
   return (
     <section
       id={id}
-      className="scroll-mt-6 overflow-hidden rounded-2xl border border-line bg-surface"
+      className="scroll-mt-6 overflow-hidden rounded-xl border border-line bg-surface"
     >
       <div className="p-6">
         <h2 className="text-base font-semibold">{title}</h2>
@@ -132,7 +132,7 @@ export function PhotoSection({ profile }: { profile: Profile }) {
       footer={<StatusLine state={state} />}
     >
       <div
-        className={`flex flex-wrap items-center gap-5 rounded-2xl border-2 border-dashed p-4 transition-colors ${
+        className={`flex flex-wrap items-center gap-5 rounded-xl border-2 border-dashed p-4 transition-colors ${
           dragging ? "border-brand bg-brand-soft/60" : "border-transparent"
         }`}
         onDragOver={(event) => {
@@ -239,7 +239,7 @@ export function NameSection({ name }: { name: string | null }) {
 export function EmailSection({ email }: { email: string | null }) {
   return (
     <Section title="Email" description="The address you sign in with. Each account has one email, and it can't be changed.">
-      <p className="flex h-11 max-w-sm items-center gap-2.5 rounded-xl border border-line bg-subtle px-3.5 text-sm text-ink">
+      <p className="flex h-11 max-w-sm items-center gap-2.5 rounded-lg border border-line bg-subtle px-3.5 text-sm text-ink">
         <MailIcon className="size-4 shrink-0 text-muted" />
         <span className="min-w-0 flex-1 truncate">{email ?? "No email"}</span>
         <LockIcon className="size-3.5 shrink-0 text-muted" aria-label="Can't be changed" />
@@ -350,16 +350,16 @@ export function PinSection({ status, lockedCount }: { status: VaultStatus; locke
     <Section
       id="pin"
       title="PIN for locked folders"
-      description="One 4-digit PIN locks any folders you choose. Like a password-protected folder, a locked folder asks for the PIN every time you open it and locks again as soon as you leave."
+      description="One 4-digit PIN locks any folders you choose. Like a password-protected folder, a locked folder asks for the PIN every time you open it and locks again when you close the tab."
     >
       {body ? (
-        <div className="rounded-2xl border border-line bg-subtle/60 p-6">
+        <div className="rounded-xl border border-line bg-subtle/60 p-6">
           {body}
           {step !== "remove-confirm" && <div className="mt-5 flex justify-center">{cancel}</div>}
         </div>
       ) : status.hasPin ? (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-line px-4 py-3">
             <span className="grid size-9 place-items-center rounded-lg bg-brand-soft text-brand">
               <LockIcon className="size-4" />
             </span>
@@ -383,7 +383,7 @@ export function PinSection({ status, lockedCount }: { status: VaultStatus; locke
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-4 rounded-xl border border-dashed border-line px-4 py-4">
+        <div className="flex flex-wrap items-center gap-4 rounded-lg border border-dashed border-line px-4 py-4">
           <span className="grid size-9 place-items-center rounded-lg bg-subtle text-muted">
             <LockIcon className="size-4" />
           </span>
@@ -442,14 +442,14 @@ export function LockedFoldersSection({ folders, hasPin }: { folders: LockableFol
       description="Choose which folders need your PIN. A locked folder is hidden everywhere else, asks for the PIN every time it's opened, and can't be shared."
     >
       {!hasPin && (
-        <p className="mb-4 rounded-xl bg-subtle px-3.5 py-2.5 text-sm text-muted">
+        <p className="mb-4 rounded-lg bg-subtle px-3.5 py-2.5 text-sm text-muted">
           Set a PIN above first, then lock any folder here.
         </p>
       )}
       {folders.length === 0 ? (
         <p className="text-sm text-muted">You don&apos;t have any folders yet.</p>
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
+        <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line">
           {folders.map((folder) => (
             <li key={folder.id} className="flex items-center gap-3 px-4 py-3">
               <span aria-hidden="true" className="w-6 text-center text-lg">
@@ -505,7 +505,7 @@ export function DeleteAccountSection({ email }: { email: string | null }) {
   const [state, formAction, pending] = useActionState(deleteAccount, idle);
 
   return (
-    <section className="rounded-2xl border border-danger/30 bg-surface">
+    <section className="rounded-xl border border-danger/30 bg-surface">
       <div className="flex flex-wrap items-center gap-4 p-6">
         <div className="min-w-60 flex-1">
           <h2 className="text-base font-semibold text-danger">Delete account</h2>
@@ -535,7 +535,7 @@ export function DeleteAccountSection({ email }: { email: string | null }) {
         onClick={(event) => {
           if (event.target === event.currentTarget && !pending) event.currentTarget.close();
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-surface p-0 text-left text-base font-normal text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm open:motion-safe:animate-fade-up"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-line bg-surface p-0 text-left text-base font-normal text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm open:motion-safe:animate-fade-up"
       >
         <form action={formAction} className="p-6">
           <div className="flex gap-4">

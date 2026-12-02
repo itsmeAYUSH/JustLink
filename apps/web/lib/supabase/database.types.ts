@@ -63,6 +63,17 @@ type CollectionRow = {
   updated_at: string;
 };
 
+type SavedSearchRow = {
+  id: string;
+  user_id: string;
+  name: string;
+  q: string;
+  tag: string | null;
+  scope: "all" | "favorites" | "unsorted" | "trash" | "broken";
+  collection_id: string | null;
+  created_at: string;
+};
+
 type Optional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 
 type LinkInsert = Optional<
@@ -87,6 +98,12 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      saved_searches: {
+        Row: SavedSearchRow;
+        Insert: Optional<SavedSearchRow, Exclude<keyof SavedSearchRow, "name">>;
+        Update: Partial<SavedSearchRow>;
+        Relationships: [];
       };
       collections: {
         Row: CollectionRow;

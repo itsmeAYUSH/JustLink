@@ -8,6 +8,7 @@ import { processPendingLinks, scrape } from "@/lib/library";
 import { resolveFolder, saveLink } from "@/lib/link-service";
 import { displayTitle, parseTags } from "@/lib/links";
 import { FOLDER_PRESETS, folderKey, type Folder } from "@/lib/folders";
+import { firstEmoji } from "@/lib/emoji";
 import { extractUrls, MAX_LINKS_PER_PASTE } from "@/lib/paste";
 import { createClient } from "@/lib/supabase/server";
 
@@ -230,13 +231,6 @@ export async function setFavorite(formData: FormData): Promise<void> {
   refresh(id);
 }
 
-export async function setArchived(formData: FormData): Promise<void> {
-  const id = str(formData, "id");
-  const { supabase } = await requireUser();
-  await supabase.from("links").update({ is_archived: str(formData, "value") === "true" }).eq("id", id);
-  refresh(id);
-}
-
 export async function refreshLink(formData: FormData): Promise<void> {
   const id = str(formData, "id");
   const { supabase } = await requireUser();
@@ -373,13 +367,65 @@ export async function fetchPendingPreviews(): Promise<void> {
   refresh();
 }
 
+/**
+ * Marks every link that looks broken (a failed fetch, or a page that answered with an error)
+ * to be checked again, and re-fetches them in the background. A link that works now loses
+ * its error; one that still fails keeps it.
+ */
+export async function recheckBrokenLinks(): Promise<void> {
+  const { supabase } = await requireUser();
+  const { data } = await supabase
+    .from("links")
+    .select("id")
+    .is("deleted_at", null)
+    .or("fetch_status.eq.failed,status_code.gte.400")
+    .limit(MAX_BULK);
+  const ids = (data ?? []).map((link) => link.id);
+  if (ids.length > 0) {
+    await supabase.from("links").update({ fetch_status: "pending", fetch_error: null }).in("id", ids);
+    after(() => processPendingLinks(supabase));
+  }
+  refresh();
+}
+
+// ─── Saved searches ─────────────────────────────────────────────────────────
+
+const SEARCH_SCOPES = ["all", "favorites", "unsorted", "trash", "broken"] as const;
+
+/** Keeps the search on screen (words, #tag, section or folder) under a name in the sidebar. */
+export async function saveSearch(formData: FormData): Promise<void> {
+  const { supabase } = await requireUser();
+  const name = str(formData, "name").replace(/s+/g, " ").slice(0, 60);
+  const scope = str(formData, "scope");
+  const collection = str(formData, "collection");
+  const q = str(formData, "q").slice(0, 200);
+  const tag = str(formData, "tag").replace(/[{}"\,]/g, "").slice(0, 40);
+  if (!name || (!q && !tag)) return;
+  await supabase.from("saved_searches").insert({
+    name,
+    q,
+    tag: tag || null,
+    scope: (SEARCH_SCOPES as readonly string[]).includes(scope) ? (scope as (typeof SEARCH_SCOPES)[number]) : "all",
+    collection_id: UUID.test(collection) ? collection : null,
+  });
+  refresh();
+}
+
+export async function deleteSavedSearch(formData: FormData): Promise<void> {
+  const id = str(formData, "id");
+  if (!UUID.test(id)) return;
+  const { supabase } = await requireUser();
+  await supabase.from("saved_searches").delete().eq("id", id);
+  refresh();
+}
+
 // ─── Folders (the `collections` table) ──────────────────────────────────────
 
 export type CollectionState = { status: "idle" | "success" | "error"; message?: string };
 
 function collectionFields(formData: FormData) {
   const name = str(formData, "name").replace(/\s+/g, " ").slice(0, 60);
-  const icon = [...str(formData, "icon")].slice(0, 2).join("") || "📁";
+  const icon = firstEmoji(str(formData, "icon")) ?? "📁";
   return { name, icon };
 }
 

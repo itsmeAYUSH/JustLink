@@ -27,7 +27,7 @@ import { useToast } from "./toast";
 /**
  * Locked folders on the client: the 4-digit PIN entry, the dialog that asks for it,
  * the lock screen of a locked folder, and the bar inside an open one. A locked folder
- * works like a password-protected folder: the PIN opens it for one visit, and leaving
+ * works like a password-protected folder: the PIN opens it for one visit, and closing
  * locks it again. The database decides what is visible; these only ask for the PIN.
  */
 
@@ -66,7 +66,7 @@ export function PinInput({
           return (
             <span
               key={index}
-              className={`grid size-14 place-items-center rounded-xl border-[1.5px] bg-surface text-2xl transition-colors ${
+              className={`grid size-14 place-items-center rounded-lg border-[1.5px] bg-surface text-2xl transition-colors ${
                 invalid
                   ? "border-danger"
                   : current
@@ -145,6 +145,35 @@ export function VaultProvider({ status, children }: { status: VaultStatus; child
   const [askFor, setAskFor] = useState<string | null>(null);
   const isOpen = (folderId: string) => status.openFolders.includes(folderId);
 
+  // Open folders stay open while the person is away (the server locks them after about 15 idle
+  // minutes), and lock when the browser tab is closed, so reopening the site asks for the PIN.
+  const openKey = status.openFolders.join(",");
+  useEffect(() => {
+    if (!openKey) return;
+    const ids = openKey.split(",");
+    const keepOpen = () => {
+      if (document.visibilityState === "visible") ids.forEach((id) => void keepFolderOpen(id));
+    };
+    keepOpen();
+    const timer = setInterval(keepOpen, 60_000);
+    // Coming back to the tab: keep it open and check it hasn't locked meanwhile.
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      keepOpen();
+      router.refresh();
+    };
+    const onLeavePage = (event: PageTransitionEvent) => {
+      if (!event.persisted) navigator.sendBeacon("/api/vault/lock");
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pagehide", onLeavePage);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pagehide", onLeavePage);
+    };
+  }, [openKey, router]);
+
   function finish(ok: boolean) {
     resolver.current?.(ok);
     resolver.current = null;
@@ -176,7 +205,7 @@ export function VaultProvider({ status, children }: { status: VaultStatus; child
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close();
         }}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-line bg-surface p-0 text-left text-base font-normal text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm open:motion-safe:animate-fade-up"
+        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border border-line bg-surface p-0 text-left text-base font-normal text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm open:motion-safe:animate-fade-up"
       >
         <div className="relative p-7">
           <button
@@ -202,7 +231,7 @@ export function VaultProvider({ status, children }: { status: VaultStatus; child
 function LockBadge({ open = false }: { open?: boolean }) {
   return (
     <div className="relative mx-auto w-fit">
-      <span className="relative grid size-12 place-items-center rounded-xl bg-brand-soft text-brand">
+      <span className="relative grid size-12 place-items-center rounded-lg bg-brand-soft text-brand">
         {open ? <UnlockIcon className="size-6" /> : <LockIcon className="size-6" />}
       </span>
     </div>
@@ -342,7 +371,7 @@ export function UnlockPin({
           <button
             type="button"
             onClick={() => setForgot(false)}
-            className="rounded-xl border border-line px-4 py-2 text-sm font-medium hover:bg-subtle"
+            className="rounded-lg border border-line px-4 py-2 text-sm font-medium hover:bg-subtle"
           >
             Back
           </button>
@@ -365,7 +394,7 @@ export function UnlockPin({
           {title}
         </h2>
         <p className="mt-1.5 text-sm text-muted">
-          {folderId ? "It locks again as soon as you leave." : "Your PIN keeps locked folders private."}
+          {folderId ? "It locks again when you close the tab." : "Your PIN keeps locked folders private."}
         </p>
       </div>
       <PinInput key={attempt} label="PIN" onComplete={submit} disabled={pending} invalid={Boolean(result)} />
@@ -398,7 +427,7 @@ export function LockedFolderScreen({ folderId, name, icon }: { folderId: string;
   const { status } = useVault();
   return (
     <div className="w-full max-w-sm motion-safe:animate-fade-up">
-      <section className="rounded-2xl border border-line bg-surface p-8 shadow-xl shadow-black/5">
+      <section className="rounded-xl border border-line bg-surface p-8 shadow-xl shadow-black/5">
         <UnlockPin
           title={`${icon ? `${icon} ` : ""}“${name}” is locked`}
           folderId={folderId}
@@ -415,52 +444,18 @@ export function LockedFolderScreen({ folderId, name, icon }: { folderId: string;
   );
 }
 
-/** The folder being left, waiting a moment in case React mounts it again at once (development). */
-let leaving: { folderId: string; timer: ReturnType<typeof setTimeout> } | null = null;
-
 /**
- * The bar inside an open locked folder. While the folder is on screen it stays open;
- * leaving it (another view, another folder, closing or reloading the tab) locks it again.
+ * The bar inside an open locked folder. It stays open while you move around or switch tabs, and
+ * locks after a quiet spell, when you press Lock, or when the browser tab is closed.
  */
 export function FolderSession({ folderId }: { folderId: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
-  useEffect(() => {
-    if (leaving?.folderId === folderId) {
-      clearTimeout(leaving.timer);
-      leaving = null;
-    }
-    // Still here: keep it open (the server locks it 3 minutes after the last of these).
-    const keepOpen = setInterval(() => {
-      if (document.visibilityState === "visible") void keepFolderOpen(folderId);
-    }, 60_000);
-    // Back from another tab: check it hasn't locked meanwhile.
-    const onVisible = () => {
-      if (document.visibilityState === "visible") router.refresh();
-    };
-    // Closing or reloading the tab: lock it on the way out.
-    const onLeavePage = () => navigator.sendBeacon("/api/vault/lock");
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener("pagehide", onLeavePage);
-    return () => {
-      clearInterval(keepOpen);
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("pagehide", onLeavePage);
-      leaving = {
-        folderId,
-        timer: setTimeout(() => {
-          leaving = null;
-          void lockNow(folderId);
-        }, 400),
-      };
-    };
-  }, [folderId, router]);
-
   return (
-    <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-muted">
+    <div className="mb-5 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm text-muted">
       <UnlockIcon className="size-4 shrink-0 text-brand" />
-      <span className="min-w-0 flex-1">Unlocked. It locks again as soon as you leave this folder.</span>
+      <span className="min-w-0 flex-1">Unlocked. It locks again when you close the tab or press Lock.</span>
       <button
         type="button"
         disabled={pending}
@@ -500,7 +495,7 @@ export function RemovePinPrompt({ returnTo = "/profile" }: { returnTo?: string }
     <dialog
       ref={dialogRef}
       onClose={() => router.replace(returnTo)}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-line bg-surface p-7 text-center text-base text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl border border-line bg-surface p-7 text-center text-base text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
     >
       <div className="space-y-5">
         <LockBadge open />
@@ -515,7 +510,7 @@ export function RemovePinPrompt({ returnTo = "/profile" }: { returnTo?: string }
           <button
             type="button"
             onClick={leave}
-            className="rounded-xl border border-line px-4 py-2 text-sm font-medium hover:bg-subtle"
+            className="rounded-lg border border-line px-4 py-2 text-sm font-medium hover:bg-subtle"
           >
             Keep it
           </button>

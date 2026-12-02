@@ -9,7 +9,7 @@ type Props = ComponentProps<"button"> & {
 };
 
 const variants = {
-  primary: "bg-brand text-on-brand hover:bg-brand/90",
+  primary: "rounded-lg bg-brand text-on-brand shadow-[0_10px_24px_-12px_var(--brand)] hover:bg-brand/90",
   secondary: "border border-line bg-surface text-ink hover:bg-subtle",
   danger: "border border-danger/30 bg-surface text-danger hover:bg-danger-soft",
 };
@@ -32,7 +32,7 @@ export function SubmitButton({
       type="submit"
       disabled={pending || disabled}
       aria-disabled={pending || disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-[background-color,box-shadow,translate] focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`}
       {...props}
     >
       {isThisButton && pendingText ? pendingText : children}

@@ -519,3 +519,60 @@ describe("email addresses", () => {
     await db.exec(`drop table public.email_guard_check`);
   });
 });
+
+describe("an open locked folder stays open while idle", () => {
+  const VISIT = "66666666-6666-4666-8666-666666666666";
+  const minutesLeft = async (folder: string) =>
+    (
+      await rows<{ minutes: number }>(
+        `select (extract(epoch from (expires_at - now())) / 60)::float8 as minutes from public.vault_unlocks where folder_id = $1`,
+        [folder],
+      )
+    )[0]!.minutes;
+
+  it("lasts about 15 minutes after the last sign of life, not 3", async () => {
+    const folder = await as(
+      A,
+      async () => {
+        const [made] = await rows<{ id: string }>(`insert into public.collections (name) values ('Idle') returning id`);
+        await db.query(`select public.unlock_vault('2468')`); // check the PIN, so the folder can be locked
+        await db.query(`select public.set_folder_locked($1, true)`, [made!.id]);
+        await db.query(`select public.unlock_vault('2468', $1)`, [made!.id]);
+        return made!.id;
+      },
+      { session: VISIT },
+    );
+    // The unlock table is the database's own: read it as the owner of the database.
+    expect(await minutesLeft(folder)).toBeGreaterThan(14);
+    expect(await minutesLeft(folder)).toBeLessThanOrEqual(15);
+    // A lone PIN check (no folder) keeps its short window.
+    expect(await minutesLeft("00000000-0000-0000-0000-000000000000")).toBeLessThanOrEqual(3);
+  });
+});
+
+describe("saved searches", () => {
+  it("belong to their owner, and go when their folder does", async () => {
+    const [folder] = await as(A, () =>
+      rows<{ id: string }>(`insert into public.collections (name) values ('Searches') returning id`),
+    );
+    const folderId = folder!.id;
+    await as(A, async () => {
+      await db.query(
+        `insert into public.saved_searches (name, q, tag, collection_id) values ('React reads', 'hooks', 'react', $1)`,
+        [folderId],
+      );
+      expect(await rows(`select name from public.saved_searches`)).toEqual([{ name: "React reads" }]);
+    });
+    await as(B, async () => {
+      expect(await rows(`select name from public.saved_searches`)).toEqual([]);
+      // Not into someone else's folder, and not blank.
+      await expect(
+        db.query(`insert into public.saved_searches (name, collection_id) values ('Sneaky', $1)`, [folderId]),
+      ).rejects.toThrow();
+      await expect(db.query(`insert into public.saved_searches (name) values ('  ')`)).rejects.toThrow();
+    });
+    await as(null, async () => {
+      expect(await rows(`select * from public.saved_searches`)).toEqual([]); // signed out: nothing
+    });
+  });
+});

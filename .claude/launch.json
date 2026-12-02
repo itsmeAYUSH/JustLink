@@ -4,14 +4,36 @@
     {
       "name": "web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "web", "dev"],
+      "runtimeArgs": [
+        "--filter",
+        "web",
+        "dev"
+      ],
       "port": 3000
     },
     {
       "name": "extension-preview",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "extension", "preview"],
+      "runtimeArgs": [
+        "--filter",
+        "extension",
+        "preview"
+      ],
       "port": 4599
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "../justlink site",
+        "exec",
+        "next",
+        "dev",
+        "--port",
+        "3100"
+      ],
+      "port": 3100
     }
   ]
 }

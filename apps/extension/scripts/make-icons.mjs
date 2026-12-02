@@ -1,5 +1,5 @@
-// Draws the extension's toolbar icons (the JustLink mark: a chain link on an indigo-to-pink
-// tile) as PNGs in static/icons. Run it again only to change the icon: `pnpm --filter extension icons`.
+// Draws the extension's toolbar icons (the JustLink mark on an indigo tile) as PNGs in static/icons.
+// Run it again only to change the icon: `pnpm --filter extension icons`.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,24 +8,9 @@ import { deflateSync } from "node:zlib";
 const out = join(dirname(fileURLToPath(import.meta.url)), "..", "static", "icons");
 mkdirSync(out, { recursive: true });
 
-// The tile's gradient, top-left to bottom-right: indigo, violet, fuchsia.
-const STOPS = [
-  [0, [99, 102, 241]],
-  [0.55, [139, 92, 246]],
-  [1, [217, 70, 239]],
-];
-
-function gradient(t) {
-  for (let i = 1; i < STOPS.length; i++) {
-    const [t1, c1] = STOPS[i];
-    const [t0, c0] = STOPS[i - 1];
-    if (t <= t1) {
-      const k = (t - t0) / (t1 - t0);
-      return c0.map((v, j) => v + (c1[j] - v) * k);
-    }
-  }
-  return STOPS.at(-1)[1];
-}
+// The JustLink logo (the same shapes as the site and app: components/logo.tsx), on an indigo tile.
+const INDIGO = [79, 70, 229];
+const CORAL = [255, 122, 89];
 
 /** Signed distance to a rounded square filling the unit box. */
 function tile(x, y, radius) {
@@ -34,35 +19,36 @@ function tile(x, y, radius) {
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius;
 }
 
-/** Distance to the segment from (ax, ay) to (bx, by). */
-function segment(x, y, ax, ay, bx, by) {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
-  return Math.hypot(x - (ax + t * dx), y - (ay + t * dy));
+/** Distance from (x, y) to a vertical segment. */
+function vertical(x, y, ax, y0, y1) {
+  const cy = Math.max(y0, Math.min(y1, y));
+  return Math.hypot(x - ax, y - cy);
 }
 
-/** Two stadium-shaped rings along the diagonal: a chain link. Returns coverage 0..1 of the stroke. */
-function link(x, y, stroke) {
-  const u = Math.SQRT1_2;
-  const half = 0.095; // half the straight part of each ring
-  const radius = 0.13;
-  const rings = [
-    [0.395, 0.605],
-    [0.605, 0.395],
-  ];
-  let d = Infinity;
-  for (const [cx, cy] of rings) {
-    const ring = Math.abs(segment(x, y, cx - half * u, cy + half * u, cx + half * u, cy - half * u) - radius) - stroke / 2;
-    d = Math.min(d, ring);
-  }
-  return d;
+/** Distance to a half circle (centre cx, cy; radius r) on the lower or upper side. */
+function half(x, y, cx, cy, r, lower) {
+  const onSide = lower ? y >= cy : y <= cy;
+  if (onSide) return Math.abs(Math.hypot(x - cx, y - cy) - r);
+  return Math.min(Math.hypot(x - (cx - r), y - cy), Math.hypot(x - (cx + r), y - cy));
+}
+
+/** In the logo's 64-unit box: coverage of the curl (stroke 11, round caps), and of the dot. */
+function logo(u, v, strokeScale) {
+  const curl = Math.min(
+    vertical(u, v, 47.5, 26.5, 39),
+    half(u, v, 31, 39, 16.5, true),
+    half(u, v, 23.25, 39, 8.75, false),
+  );
+  if (curl <= (11 * strokeScale) / 2) return "curl";
+  if (Math.hypot(u - 47.5, v - 10) <= 7.75 * strokeScale) return "dot";
+  return null;
 }
 
 function render(size) {
-  const samples = 4; // 4×4 supersampling for smooth edges
+  const samples = 4; // 4x4 supersampling for smooth edges
   const rgba = Buffer.alloc(size * size * 4);
-  const stroke = size <= 16 ? 0.11 : size <= 32 ? 0.09 : 0.075;
+  const strokeScale = size <= 16 ? 1.25 : size <= 32 ? 1.1 : 1;
+  const zoom = size <= 32 ? 0.86 : 0.74;
   for (let py = 0; py < size; py++) {
     for (let px = 0; px < size; px++) {
       let r = 0, g = 0, b = 0, a = 0;
@@ -71,7 +57,8 @@ function render(size) {
           const x = (px + (sx + 0.5) / samples) / size;
           const y = (py + (sy + 0.5) / samples) / size;
           if (tile(x, y, 0.23) > 0) continue;
-          const [cr, cg, cb] = link(x, y, stroke) <= 0 ? [255, 255, 255] : gradient((x + y) / 2);
+          const hit = logo((x * 64 - 32) / zoom + 32, (y * 64 - 32) / zoom + 32, strokeScale);
+          const [cr, cg, cb] = hit === "curl" ? [255, 255, 255] : hit === "dot" ? CORAL : INDIGO;
           r += cr; g += cg; b += cb; a += 255;
         }
       }

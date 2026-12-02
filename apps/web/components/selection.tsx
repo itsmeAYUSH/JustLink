@@ -221,7 +221,7 @@ export function SelectOverlay({ id }: { id: string }) {
 }
 
 const barButton =
-  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-40";
 
 function BulkActionBar({
   mode,
@@ -338,7 +338,7 @@ function BulkActionBar({
         {(error || stillBlocked.length > 0) && (
           <div
             role="alert"
-            className="pointer-events-auto flex max-w-xl items-start gap-2.5 rounded-xl border border-accent/30 bg-accent-soft px-3.5 py-2.5 text-sm text-accent-ink shadow-md motion-safe:animate-fade-up"
+            className="pointer-events-auto flex max-w-xl items-start gap-2.5 rounded-lg border border-accent/30 bg-accent-soft px-3.5 py-2.5 text-sm text-accent-ink shadow-md motion-safe:animate-fade-up"
           >
             <AlertIcon className="mt-0.5 size-4 shrink-0" />
             {error ?? (
@@ -354,14 +354,14 @@ function BulkActionBar({
         <div
           role="toolbar"
           aria-label="Selected links"
-          className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-line bg-surface/95 p-1.5 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.25)] backdrop-blur-xl motion-safe:animate-fade-up"
+          className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-line bg-surface/95 p-1.5 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.25)] backdrop-blur-xl motion-safe:animate-fade-up"
         >
           <button
             type="button"
             onClick={onClose}
             aria-label="Cancel selection"
             title="Cancel (Esc)"
-            className="grid size-9 shrink-0 place-items-center rounded-xl text-muted transition-colors hover:bg-subtle hover:text-ink focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none"
+            className="grid size-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-subtle hover:text-ink focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none"
           >
             <XIcon className="size-[18px]" />
           </button>

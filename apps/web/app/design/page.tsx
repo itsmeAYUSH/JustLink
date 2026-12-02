@@ -112,7 +112,6 @@ const STATS: LibraryStats = {
   total: 42,
   favorites: 7,
   unsorted: 12,
-  archived: 5,
   pending: 0,
   trash: 3,
   collections: { [FOLDERS[0]!.id]: 9, [FOLDERS[1]!.id]: 14, [FOLDERS[2]!.id]: 6, [FOLDERS[3]!.id]: 1 },
@@ -152,6 +151,7 @@ export default async function DesignPreview({ searchParams }: PageProps<"/design
       gridColumns={readGridColumns((await cookies()).get(GRID_COLUMNS_COOKIE)?.value)}
       prefillUrl=""
       shareUrl={null}
+      savedSearches={[]}
     />
   );
 }

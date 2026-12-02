@@ -6,7 +6,7 @@ import type { Json } from "./supabase/database.types";
  * this is what the app sees of them.
  *
  * A locked folder works like a password-protected folder: the PIN opens that one
- * folder for one visit, and it locks again as soon as you leave it.
+ * folder for one visit, and it locks again after a quiet spell or when the tab is closed.
  */
 
 export type VaultStatus = {

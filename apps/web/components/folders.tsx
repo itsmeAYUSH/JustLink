@@ -15,6 +15,7 @@ import {
 import { createFolders, moveLinks, type CreateFoldersState } from "@/app/actions";
 import { lockNow } from "@/app/vault-actions";
 import { FOLDER_ICONS, FOLDER_PRESETS, folderKey, type Folder } from "@/lib/folders";
+import { CustomEmoji } from "./custom-emoji";
 import { CheckIcon, FolderMoveIcon, FolderPlusIcon, PlusIcon, SpinnerIcon, XIcon } from "./icons";
 import { idsFormData, useToast } from "./toast";
 import { useVault } from "./vault";
@@ -111,7 +112,7 @@ function NewFolderDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement
       onClick={(event) => {
         if (event.target === event.currentTarget && !pending) event.currentTarget.close();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border border-line bg-surface p-0 text-left text-base font-normal text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm open:motion-safe:animate-fade-up"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-xl border border-line bg-surface p-0 text-left text-base font-normal text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm open:motion-safe:animate-fade-up"
     >
       <form action={formAction} className="p-6">
         <div className="flex items-start gap-4">
@@ -139,7 +140,7 @@ function NewFolderDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement
         <div className="mt-2 flex gap-2">
           <span
             aria-hidden="true"
-            className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-subtle text-xl"
+            className="grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-subtle text-xl"
           >
             {icon}
           </span>
@@ -151,7 +152,7 @@ function NewFolderDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement
             maxLength={60}
             autoComplete="off"
             placeholder="e.g. Side project, Clients, Research"
-            className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-sm outline-none placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15"
+            className="h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-sm outline-none placeholder:text-muted focus:border-brand focus:ring-4 focus:ring-brand/15"
           />
           <input type="hidden" name="icon" value={icon} />
         </div>
@@ -174,6 +175,7 @@ function NewFolderDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement
             </button>
           ))}
         </div>
+        <CustomEmoji onPick={setIcon} />
 
         <p className="mt-6 text-sm font-medium">Ready-made folders</p>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -183,7 +185,7 @@ function NewFolderDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement
             return (
               <label
                 key={preset.name}
-                className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-sm transition has-focus-visible:ring-2 has-focus-visible:ring-brand/40 ${
+                className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition has-focus-visible:ring-2 has-focus-visible:ring-brand/40 ${
                   have
                     ? "cursor-default border-line opacity-50"
                     : on
@@ -363,7 +365,7 @@ export function MoveToFolderButton({
         popover="auto"
         role="menu"
         aria-label="Move to folder"
-        className="fixed inset-auto m-0 w-64 overflow-y-auto rounded-xl border border-line bg-surface p-1.5 text-left text-sm font-normal text-ink shadow-2xl"
+        className="fixed inset-auto m-0 w-64 overflow-y-auto rounded-lg border border-line bg-surface p-1.5 text-left text-sm font-normal text-ink shadow-2xl"
       >
         <p className="px-2.5 pt-1 pb-1.5 text-xs font-medium text-muted">
           {ids.length === 1 ? "Move to folder" : `Move ${ids.length} links to`}
@@ -415,7 +417,7 @@ export function MoveToFolderButton({
           {newName.trim() && (
             <button
               type="submit"
-              className="shrink-0 rounded-md bg-brand px-2 py-1 text-xs font-medium text-on-brand hover:bg-brand/90"
+              className="shrink-0 rounded-lg bg-brand px-2 py-1 text-xs font-medium text-on-brand hover:bg-brand/90"
             >
               Create
             </button>

@@ -1,13 +1,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { signOut } from "@/app/actions";
+import { deleteSavedSearch, signOut } from "@/app/actions";
 import { readFilters, sectionHref, type Filters } from "@/lib/filters";
 import type { Collection, LibraryStats } from "@/lib/links";
+import { savedSearchHref, type SavedSearch } from "@/lib/saved-searches";
 import { shortName, type Profile } from "@/lib/profile";
 import { Avatar } from "./avatar";
+import { ThemeToggle } from "./theme-toggle";
 import { FolderMenu } from "./folder-menu";
 import { NewFolderButton } from "./folders";
-import { ArchiveIcon, InboxIcon, LayersIcon, LockIcon, LogOutIcon, StarIcon, TrashIcon } from "./icons";
+import { InboxIcon, LayersIcon, LinkOffIcon, LockIcon, LogOutIcon, SearchIcon, StarIcon, TrashIcon, XIcon } from "./icons";
 
 export type SidebarFolder = Pick<Collection, "id" | "name" | "icon" | "is_public" | "is_locked" | "share_id">;
 
@@ -80,12 +82,14 @@ export function Sidebar({
   stats,
   collections,
   openFolders,
+  savedSearches = [],
 }: {
   filters: Filters | null;
   stats: LibraryStats;
   collections: SidebarFolder[];
   /** Locked folders opened with the PIN for this visit. */
   openFolders: string[];
+  savedSearches?: SavedSearch[];
 }) {
   const current = filters ?? readFilters({});
   const inSection = filters !== null && !filters.collection && !filters.tag;
@@ -97,7 +101,7 @@ export function Sidebar({
         <Item href={sectionHref(current, {})} active={inSection && current.scope === "all"} icon={<LayersIcon className={icon} />} label="All links" count={stats.total} />
         <Item href={sectionHref(current, { scope: "favorites" })} active={inSection && current.scope === "favorites"} icon={<StarIcon className={icon} />} label="Favorites" count={stats.favorites} />
         <Item href={sectionHref(current, { scope: "unsorted" })} active={inSection && current.scope === "unsorted"} icon={<InboxIcon className={icon} />} label="No folder" count={stats.unsorted} />
-        <Item href={sectionHref(current, { scope: "archived" })} active={inSection && current.scope === "archived"} icon={<ArchiveIcon className={icon} />} label="Archive" count={stats.archived} />
+        <Item href={sectionHref(current, { scope: "broken" })} active={inSection && current.scope === "broken"} icon={<LinkOffIcon className={icon} />} label="Broken links" />
         <Item href={sectionHref(current, { scope: "trash" })} active={inSection && current.scope === "trash"} icon={<TrashIcon className={icon} />} label="Trash" count={stats.trash} />
       </div>
 
@@ -136,6 +140,30 @@ export function Sidebar({
         {collections.length === 0 && <NewFolderButton />}
       </div>
 
+      {savedSearches.length > 0 && (
+        <>
+          <Heading>Saved searches</Heading>
+          <div className="space-y-0.5">
+            {savedSearches.map((search) => (
+              <div key={search.id} className="group/row relative">
+                <Item href={savedSearchHref(search, current)} active={false} icon={<SearchIcon className={icon} />} label={search.name} folderRow />
+                <form action={deleteSavedSearch} className="absolute inset-y-0 right-1 flex items-center lg:opacity-0 lg:group-focus-within/row:opacity-100 lg:group-hover/row:opacity-100">
+                  <input type="hidden" name="id" value={search.id} />
+                  <button
+                    type="submit"
+                    aria-label={`Remove saved search ${search.name}`}
+                    title="Remove"
+                    className="grid size-7 place-items-center rounded-md text-muted hover:bg-subtle hover:text-ink"
+                  >
+                    <XIcon className="size-3.5" />
+                  </button>
+                </form>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
       {stats.tags.length > 0 && (
         <>
           <Heading>Tags</Heading>
@@ -173,6 +201,7 @@ export function SidebarUser({ user }: { user: Profile }) {
           <span className="block truncate text-xs text-muted">Profile &amp; settings</span>
         </span>
       </Link>
+      <ThemeToggle />
       <form action={signOut}>
         <button
           type="submit"

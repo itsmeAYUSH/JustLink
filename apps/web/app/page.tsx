@@ -1,4 +1,6 @@
 import { cookies } from "next/headers";
+import { Suspense } from "react";
+import { LibrarySkeleton } from "@/components/library-skeleton";
 import { LibraryView } from "@/components/library-view";
 import { profileFromUser } from "@/lib/profile";
 import { parseQuery, readFilters } from "@/lib/filters";
@@ -6,6 +8,7 @@ import { LIST_COLUMNS, readStats, trashCutoff } from "@/lib/links";
 import { GRID_COLUMNS_COOKIE, HIDE_IMAGES_COOKIE, readGridColumns } from "@/lib/preferences";
 import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
+import { SAVED_SEARCH_COLUMNS, type SavedSearch } from "@/lib/saved-searches";
 import { readVaultStatus } from "@/lib/vault";
 
 // Background preview fetching (after()) for imports started from this page may run this long.
@@ -13,8 +16,21 @@ export const maxDuration = 300;
 
 const PAGE_SIZE = 48;
 
+/**
+ * The library is wrapped in Suspense keyed by the URL, so every change of view, filter, search or
+ * page shows the skeleton while the new links load (a page-level loading screen only covers moving
+ * between routes, not changing the query).
+ */
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
+  return (
+    <Suspense key={JSON.stringify(params)} fallback={<LibrarySkeleton />}>
+      <Library params={params} />
+    </Suspense>
+  );
+}
+
+async function Library({ params }: { params: Awaited<PageProps<"/">["searchParams"]> }) {
   const filters = readFilters(params);
   const prefillUrl = typeof params.url === "string" ? params.url.slice(0, 2000) : "";
   const supabase = await createClient();
@@ -22,10 +38,12 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const hideImages = cookieStore.get(HIDE_IMAGES_COOKIE)?.value === "1";
   const gridColumns = readGridColumns(cookieStore.get(GRID_COLUMNS_COOKIE)?.value);
   const inTrash = !filters.collection && filters.scope === "trash";
-  const [{ data: collectionRows }, { data: vaultJson }] = await Promise.all([
+  const [{ data: collectionRows }, { data: vaultJson }, { data: searchRows }] = await Promise.all([
     supabase.from("collections").select("id, name, icon, is_public, is_locked, share_id").order("name"),
     supabase.rpc("vault_status"),
+    supabase.from("saved_searches").select(SAVED_SEARCH_COLUMNS).order("created_at"),
   ]);
+  const savedSearches: SavedSearch[] = searchRows ?? [];
   const collections = collectionRows ?? [];
   const byId = new Map(collections.map((collection) => [collection.id, collection]));
   const current = filters.collection ? byId.get(filters.collection) : undefined;
@@ -43,11 +61,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   if (inTrash) query = query.gt("deleted_at", trashCutoff());
   else query = query.is("deleted_at", null);
 
-  if (filters.collection) query = query.eq("collection_id", filters.collection).eq("is_archived", false);
-  else if (filters.scope === "favorites") query = query.eq("is_favorite", true).eq("is_archived", false);
-  else if (filters.scope === "unsorted") query = query.is("collection_id", null).eq("is_archived", false);
-  else if (filters.scope === "archived") query = query.eq("is_archived", true);
-  else if (filters.scope === "all") query = query.eq("is_archived", false);
+  if (filters.collection) query = query.eq("collection_id", filters.collection);
+  else if (filters.scope === "favorites") query = query.eq("is_favorite", true);
+  else if (filters.scope === "unsorted") query = query.is("collection_id", null);
+  // Pages that failed to load or answered with an error the last time they were checked.
+  else if (filters.scope === "broken") {
+    query = query.or("fetch_status.eq.failed,status_code.gte.400");
+  }
   // Links in locked folders only ever show inside their folder (and only once unlocked).
   if (!filters.collection && lockedIds.length > 0) {
     query = query.or(`collection_id.is.null,collection_id.not.in.(${lockedIds.join(",")})`);
@@ -89,6 +109,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       gridColumns={gridColumns}
       prefillUrl={prefillUrl}
       shareUrl={shareUrl}
+      savedSearches={savedSearches}
     />
   );
 }

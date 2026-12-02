@@ -16,17 +16,17 @@ export default function NotFound() {
       <div className="w-full max-w-md motion-safe:animate-fade-up">
         <Link
           href="/"
-          className="mx-auto mb-8 flex w-fit rounded-xl focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none"
+          className="mx-auto mb-8 flex w-fit rounded-lg focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none"
         >
           <BrandMark />
         </Link>
 
         <section
           aria-labelledby="not-found-title"
-          className="rounded-2xl border border-line bg-surface p-7 text-center shadow-[0_24px_60px_-32px_rgb(0_0_0/0.3)] sm:p-9"
+          className="rounded-xl border border-line bg-surface p-7 text-center shadow-[0_24px_60px_-32px_rgb(0_0_0/0.3)] sm:p-9"
         >
           <div className="mx-auto mb-5 flex w-fit flex-col items-center gap-3">
-            <span className="grid size-12 place-items-center rounded-xl bg-brand-soft text-brand">
+            <span className="grid size-12 place-items-center rounded-lg bg-brand-soft text-brand">
               <LinkOffIcon className="size-6" />
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-subtle px-2.5 py-0.5 font-mono text-xs font-medium text-muted">

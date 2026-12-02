@@ -81,7 +81,7 @@ export function ImagePlaceholder({
   return (
     <div className={`flex size-full items-center justify-center bg-subtle ${pending ? "animate-pulse" : ""}`}>
       <div className="flex flex-col items-center gap-2.5 text-muted">
-        <span className="grid size-12 place-items-center rounded-xl bg-surface ring-1 ring-line">
+        <span className="grid size-12 place-items-center rounded-lg bg-surface ring-1 ring-line">
           <Favicon src={link.favicon} className="size-6" />
         </span>
         <span className="text-xs font-medium">{pending ? "Fetching preview…" : hostname(link.url)}</span>
@@ -101,7 +101,7 @@ export function LinkCard({ link, collection, hideImages = false }: CardProps) {
   const description = displayDescription(link);
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-[border-color,box-shadow] hover:border-muted/35 hover:shadow-[0_6px_24px_-12px_rgb(0_0_0/0.18)] has-checked:border-brand has-checked:ring-2 has-checked:ring-brand/20">
+    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgb(21_20_43/0.04)] transition-[border-color,box-shadow,translate] duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_18px_40px_-18px_color-mix(in_oklab,var(--brand)_45%,transparent)] has-checked:border-brand has-checked:ring-2 has-checked:ring-brand/20">
       <div
         className={`relative aspect-[1.91/1] overflow-hidden border-b border-line ${link.deleted_at ? "opacity-70 grayscale" : ""}`}
       >

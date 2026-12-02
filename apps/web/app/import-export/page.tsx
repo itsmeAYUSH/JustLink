@@ -12,7 +12,7 @@ export const maxDuration = 300;
 
 function Card({ title, description, children }: { title: string; description: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-line bg-surface p-6">
+    <section className="rounded-lg border border-line bg-surface p-6">
       <h2 className="font-semibold">{title}</h2>
       <p className="mb-4 mt-1 text-sm text-muted">{description}</p>
       {children}

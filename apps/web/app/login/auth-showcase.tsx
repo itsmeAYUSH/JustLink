@@ -1,13 +1,12 @@
 import { APP_NAME } from "@/lib/brand";
-import { CheckIcon, ImportIcon, ImageIcon, LinkIcon, SearchIcon } from "@/components/icons";
+import { LogoMark } from "@/components/logo";
+import { CheckIcon, ImportIcon, ImageIcon, SearchIcon } from "@/components/icons";
 
 export function BrandMark({ className = "" }: { className?: string }) {
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>
-      <span className="grid size-9 place-items-center rounded-xl bg-brand text-on-brand">
-        <LinkIcon className="size-[18px]" strokeWidth={2.2} />
-      </span>
-      <span className="text-lg font-semibold tracking-tight text-ink">{APP_NAME}</span>
+      <LogoMark className="size-9" />
+      <span className="text-xl font-bold tracking-[-0.04em] text-ink">{APP_NAME.toLowerCase()}</span>
     </div>
   );
 }
@@ -101,7 +100,7 @@ function MockCard({
 }) {
   return (
     <div
-      className={`overflow-hidden rounded-xl border border-line bg-surface shadow-[0_18px_50px_-24px_rgb(0_0_0/0.25)] ${faded ? "opacity-70" : ""}`}
+      className={`overflow-hidden rounded-lg border border-line bg-surface shadow-[0_18px_50px_-24px_rgb(0_0_0/0.25)] ${faded ? "opacity-70" : ""}`}
     >
       <div className="relative h-20 overflow-hidden bg-brand-soft">
         <div className="absolute -top-6 right-8 size-20 rounded-full bg-brand/15" />

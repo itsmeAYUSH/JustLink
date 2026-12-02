@@ -53,7 +53,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           // Sits above the selection bar while that is showing.
-          className="fixed bottom-6 left-1/2 z-50 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 rounded-xl bg-ink py-2 pr-2 pl-4 text-sm text-canvas shadow-lg motion-safe:animate-fade-up [body:has([data-selecting])_&]:bottom-24"
+          className="fixed bottom-6 left-1/2 z-50 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-3 rounded-lg bg-ink py-2 pr-2 pl-4 text-sm text-canvas shadow-lg motion-safe:animate-fade-up [body:has([data-selecting])_&]:bottom-24"
         >
           {toast.tone === "error" ? (
             <AlertIcon className="size-4 shrink-0 text-danger-soft" />

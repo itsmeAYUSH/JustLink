@@ -159,7 +159,6 @@ export type LibraryStats = {
   total: number;
   favorites: number;
   unsorted: number;
-  archived: number;
   pending: number;
   trash: number;
   collections: Record<string, number>;
@@ -172,7 +171,6 @@ export function readStats(value: Json | null): LibraryStats {
     total: Number(stats.total ?? 0),
     favorites: Number(stats.favorites ?? 0),
     unsorted: Number(stats.unsorted ?? 0),
-    archived: Number(stats.archived ?? 0),
     pending: Number(stats.pending ?? 0),
     trash: Number(stats.trash ?? 0),
     collections: stats.collections ?? {},

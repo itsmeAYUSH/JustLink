@@ -6,6 +6,9 @@ import type { GridColumns } from "@/lib/preferences";
 import type { Profile } from "@/lib/profile";
 import type { VaultStatus } from "@/lib/vault";
 import { AddLinkForm } from "./add-link-form";
+import { BrokenBanner } from "./broken-banner";
+import type { SavedSearch } from "@/lib/saved-searches";
+import { SaveSearchButton } from "./save-search-button";
 import { Frame } from "./app-frame";
 import { EmptyTrashButton } from "./empty-trash-button";
 import { FolderMenu } from "./folder-menu";
@@ -36,6 +39,7 @@ export type LibraryViewProps = {
   /** From the bookmarklet's /?url=… */
   prefillUrl: string;
   shareUrl: string | null;
+  savedSearches: SavedSearch[];
 };
 
 /**
@@ -70,7 +74,7 @@ function title(filters: Filters, folder: LibraryFolder | undefined): ReactNode {
     );
   }
   if (filters.tag) return `#${filters.tag}`;
-  return { all: "All links", favorites: "Favorites", unsorted: "No folder", archived: "Archive", trash: "Trash" }[
+  return { all: "All links", favorites: "Favorites", unsorted: "No folder", trash: "Trash", broken: "Broken links" }[
     filters.scope
   ];
 }
@@ -90,6 +94,7 @@ export function LibraryView({
   gridColumns,
   prefillUrl,
   shareUrl,
+  savedSearches,
 }: LibraryViewProps) {
   const inTrash = !filters.collection && filters.scope === "trash";
   // The folder views: All (every link, in a folder or not), No folder and each folder.
@@ -101,7 +106,7 @@ export function LibraryView({
   const openFolders = vault.openFolders;
   // A locked folder shows its lock screen until the PIN is entered in this browser.
   const lockedAway = Boolean(current?.is_locked && !openFolders.includes(current.id));
-  // The add-link box only shows in the folder views: in Favorites, Archive, Trash or a tag, a new
+  // The add-link box only shows in the folder views: in Favorites, Trash or a tag, a new
   // link wouldn't be in the list. The bookmarklet's /?url=... always gets it.
   const canAddLinks = !lockedAway && (Boolean(prefillUrl) || inFolders);
   // For multi-select: Shift-click ranges, "Select all" and the delete confirmation.
@@ -136,10 +141,10 @@ export function LibraryView({
   );
 
   return (
-    <Frame data={{ user, collections, stats, vault }} filters={filters} header={header}>
+    <Frame data={{ user, collections, stats, vault, savedSearches }} filters={filters} header={header}>
       <main className={`@container mx-auto flex w-full ${PAGE_WIDTH[gridColumns]} min-w-0 flex-1 flex-col px-4 pt-4 pb-8 sm:px-6 sm:pt-5 lg:px-8`}>
         {canAddLinks && (
-          <section className="mb-4 rounded-xl border border-line bg-surface p-4">
+          <section className="mb-4">
             <AddLinkForm collections={collections} defaultCollection={filters.collection} initialUrl={prefillUrl} />
           </section>
         )}
@@ -148,8 +153,10 @@ export function LibraryView({
 
         {current?.is_locked && !lockedAway && <FolderSession key={current.id} folderId={current.id} />}
 
+        {!filters.collection && filters.scope === "broken" && !filters.q && !filters.tag && <BrokenBanner count={total} />}
+
         {inTrash && (
-          <section className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm text-muted">
+          <section className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 text-sm text-muted">
             <TrashIcon className="size-4 shrink-0" />
             <p className="min-w-60 flex-1">
               Links stay here for {TRASH_DAYS} days with their notes, tags and folder, then they&apos;re deleted
@@ -185,11 +192,15 @@ export function LibraryView({
                   type="search"
                   name="q"
                   defaultValue={filters.q}
-                  placeholder='Search… try "exact phrase", -word, #tag'
+                  placeholder="Search links or #tag"
+                  title='Try "exact phrase", -word or #tag'
                   aria-label="Search links"
                   className="h-9 min-w-0 flex-1 rounded-lg border border-line bg-surface pr-3 pl-9 text-sm transition-colors outline-none placeholder:text-muted/80 focus:border-brand/50 focus:ring-3 focus:ring-brand/15"
                 />
               </form>
+              {(filters.q || filters.tag) && !savedSearches.some((search) => search.q === filters.q && search.tag === filters.tag && search.scope === filters.scope && search.collection_id === filters.collection) && (
+                <SaveSearchButton filters={filters} suggestion={filters.q || `#${filters.tag}`} />
+              )}
               <div className="flex h-9 items-center rounded-lg bg-subtle p-0.5" role="group" aria-label="Layout">
                 {(["grid", "list"] as const).map((view) => {
                   const active = filters.view === view;
@@ -223,7 +234,7 @@ export function LibraryView({
 
             {links.length > 0 ? (
               filters.view === "list" ? (
-                <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+                <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
                   {links.map((link) => (
                     <LinkRow
                       key={link.id}
@@ -247,7 +258,7 @@ export function LibraryView({
               )
             ) : (
               !error && (
-                <div className="flex flex-col items-center rounded-xl border border-dashed border-line px-6 py-14 text-center">
+                <div className="flex flex-col items-center rounded-lg border border-dashed border-line px-6 py-14 text-center">
                   <span className="mb-3 grid size-11 place-items-center rounded-full bg-subtle text-muted">
                     {inTrash ? <TrashIcon className="size-5" /> : filters.q || filters.tag ? <SearchIcon className="size-5" /> : <LayersIcon className="size-5" />}
                   </span>
@@ -256,7 +267,7 @@ export function LibraryView({
                       ? "Nothing matches"
                       : inTrash
                         ? "The Trash is empty"
-                        : stats.total + stats.archived === 0
+                        : stats.total === 0
                           ? "No links yet"
                           : "Nothing here yet"}
                   </p>
@@ -265,7 +276,7 @@ export function LibraryView({
                       "Try other words or clear the filters."
                     ) : inTrash ? (
                       "Links you delete wait here for a week."
-                    ) : stats.total + stats.archived === 0 ? (
+                    ) : stats.total === 0 ? (
                       <>
                         Paste a link above, or{" "}
                         <Link href="/import-export" className="font-medium text-brand hover:underline">

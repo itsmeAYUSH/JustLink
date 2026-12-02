@@ -72,13 +72,14 @@ export function AddLinkForm({
           required
           autoFocus={!!initialUrl}
           rows={Math.min(6, Math.max(1, text.split("\n").length))}
-          placeholder="Paste a link, or several at once separated by spaces or new lines"
+          placeholder="Paste one or more links"
+          title="Paste a link, or several at once separated by spaces or new lines"
           value={text}
           onChange={(event) => setText(event.target.value)}
           onPaste={handlePaste}
           onKeyDown={handleKeyDown}
           aria-describedby={many ? "url-summary" : undefined}
-          className="min-h-10 min-w-0 flex-1 resize-none rounded-lg border border-line bg-canvas px-3 py-2.5 text-sm leading-5 transition-colors outline-none placeholder:text-muted/80 focus:border-brand/50 focus:bg-surface focus:ring-3 focus:ring-brand/15"
+          className="min-h-10 min-w-0 flex-1 resize-none rounded-lg border border-line bg-surface px-3 py-2.5 text-sm leading-5 transition-colors outline-none placeholder:text-muted/80 focus:border-brand/50 focus:bg-surface focus:ring-3 focus:ring-brand/15"
         />
         <select
           name="collection_id"

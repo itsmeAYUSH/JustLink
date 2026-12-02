@@ -1,14 +1,14 @@
 :root {
   color-scheme: light dark;
-  --bg: #f7f6fd;
+  --bg: #f7f7fc;
   --surface: #ffffff;
   --surface-2: #f1f0fa;
   --border: #e4e2f3;
-  --text: #17162b;
+  --text: #15142b;
   --muted: #6b6a85;
-  --accent: #6d4ef5;
-  --accent-2: #c026d3;
-  --accent-soft: #eeeafe;
+  --accent: #4f46e5;
+  --accent-2: #ff7a59;
+  --accent-soft: #eeefff;
   --good: #15803d;
   --good-soft: #e7f7ec;
   --warn: #b45309;
@@ -28,8 +28,8 @@
     --border: #2a2850;
     --text: #f1f0ff;
     --muted: #a3a1c4;
-    --accent: #8b74ff;
-    --accent-2: #e879f9;
+    --accent: #8b85ff;
+    --accent-2: #ff906f;
     --accent-soft: #261f55;
     --good: #4ade80;
     --good-soft: #10291c;
@@ -89,13 +89,13 @@ textarea {
   height: 26px;
   border-radius: 8px;
   color: #fff;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6 55%, #d946ef);
-  box-shadow: 0 4px 12px rgb(109 78 245 / 0.35);
+  background: #4f46e5;
+  box-shadow: 0 4px 12px rgb(79 70 229 / 0.35);
 }
 
 .mark svg {
-  width: 15px;
-  height: 15px;
+  width: 20px;
+  height: 20px;
 }
 
 .icon-button {
@@ -537,7 +537,7 @@ kbd {
   padding: 0 14px;
   border: 0;
   color: #fff;
-  background: linear-gradient(90deg, #4f46e5, #7c3aed 55%, #c026d3);
+  background: linear-gradient(90deg, #4f46e5, #6f67f2 60%, #ff7a59);
   box-shadow: 0 6px 16px rgb(109 78 245 / 0.3);
 }
 

@@ -18,3 +18,11 @@ export function readGridColumns(value: string | undefined): GridColumns {
   const columns = Number(value);
   return columns === 4 || columns === 5 ? columns : 3;
 }
+
+/** The chosen colour theme. No cookie means "follow the system". */
+export const THEME_COOKIE = "jl_theme";
+export type Theme = "light" | "dark" | "system";
+
+export function readTheme(value: string | undefined): "light" | "dark" | null {
+  return value === "light" || value === "dark" ? value : null;
+}

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 
   /*
@@ -25,44 +25,72 @@
   --color-accent-ink: var(--accent-ink);
   --color-danger: var(--danger); /* destructive actions only */
   --color-danger-soft: var(--danger-soft);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
 }
 
 :root {
-  --canvas: #f6f6f3;
+  /* Matches the landing site: white surfaces, a pale indigo-tinted canvas, indigo brand, coral spark. */
+  --canvas: #f7f7fc;
   --surface: #ffffff;
-  --subtle: #efeeea;
-  --line: #e4e2dc;
-  --ink: #1f2124;
-  --muted: #6b6e75;
-  --brand: #3d7266;
-  --brand-soft: #e5efeb;
-  --brand-ink: #2c574d;
+  --subtle: #f0f0f9;
+  --line: #e9e9f2;
+  --ink: #15142b;
+  --muted: #5d5f75;
+  --brand: #4f46e5;
+  --brand-soft: #eeefff;
+  --brand-ink: #4338ca;
   --on-brand: #ffffff;
-  --accent: #a8741f;
-  --accent-soft: #f6eedf;
-  --accent-ink: #74511a;
-  --danger: #b0463d;
-  --danger-soft: #f7e8e6;
+  --accent: #f25c36;
+  --accent-soft: #ffefe9;
+  --accent-ink: #c2441f;
+  --danger: #d6453d;
+  --danger-soft: #fdecea;
+  --teal: #0d9488;
+  --teal-soft: #e3f6f2;
 }
 
+/* Dark palette: when chosen (data-theme="dark"), or when the system asks for it and light wasn't chosen. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: #151618;
-    --surface: #1c1d20;
-    --subtle: #25272b;
-    --line: #2f3136;
-    --ink: #e6e6e3;
-    --muted: #9b9da3;
-    --brand: #7fb3a6;
-    --brand-soft: #1f2d2a;
-    --brand-ink: #a9d3c8;
-    --on-brand: #10201c;
-    --accent: #d3a659;
-    --accent-soft: #2c2519;
-    --accent-ink: #e4c48e;
-    --danger: #df7d73;
-    --danger-soft: #2f1d1b;
+  :root:not([data-theme="light"]) {
+    --canvas: #0e0e1a;
+    --surface: #151526;
+    --subtle: #1d1d33;
+    --line: #28283f;
+    --ink: #ececf6;
+    --muted: #9fa0b8;
+    --brand: #8b85ff;
+    --brand-soft: #22214a;
+    --brand-ink: #b9b5ff;
+    --on-brand: #0e0d2b;
+    --accent: #ff906f;
+    --accent-soft: #35211c;
+    --accent-ink: #ffb199;
+    --danger: #ef7a72;
+    --danger-soft: #331b1b;
+    --teal: #3cc3b4;
+    --teal-soft: #15302e;
   }
+}
+
+:root[data-theme="dark"] {
+  --canvas: #0e0e1a;
+  --surface: #151526;
+  --subtle: #1d1d33;
+  --line: #28283f;
+  --ink: #ececf6;
+  --muted: #9fa0b8;
+  --brand: #8b85ff;
+  --brand-soft: #22214a;
+  --brand-ink: #b9b5ff;
+  --on-brand: #0e0d2b;
+  --accent: #ff906f;
+  --accent-soft: #35211c;
+  --accent-ink: #ffb199;
+  --danger: #ef7a72;
+  --danger-soft: #331b1b;
+  --teal: #3cc3b4;
+  --teal-soft: #15302e;
 }
 
 @theme {
@@ -94,6 +122,14 @@
   color-scheme: light dark;
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 /*
  * Breakpoints by window height, for screens that fit in one view without scrolling
  * (the sign-in page): "short" is a typical laptop window, "shorter" a small one, "shortest"
@@ -104,12 +140,30 @@
 @custom-variant shortest (@media (max-height: 600px));
 
 body {
-  @apply bg-canvas text-ink;
+  @apply bg-canvas text-ink antialiased;
+  background-image:
+    radial-gradient(48rem 28rem at 8% -6%, color-mix(in oklab, var(--brand) 9%, transparent), transparent 70%),
+    radial-gradient(40rem 26rem at 100% 0%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 70%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Premium touch: a soft indigo glow under solid brand buttons. */
+:is(button, a).bg-brand {
+  box-shadow: 0 10px 24px -12px color-mix(in oklab, var(--brand) 80%, transparent);
 }
 
 /* Focus rings and text selection in the primary colour, everywhere. */
 ::selection {
-  background: color-mix(in oklab, var(--brand) 25%, transparent);
+  background: var(--brand);
+  color: var(--on-brand);
 }
 
 /* Sign-in page backdrop: a faint grid that fades out toward the edges. */
@@ -134,4 +188,35 @@ body {
 .auth-input::-ms-reveal,
 .auth-input::-ms-clear {
   display: none;
+}
+
+/* A pointer over anything that can be clicked, and a "not allowed" cursor on what is switched off. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  label:has(input[type="checkbox"], input[type="radio"]),
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]::file-selector-button {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* Drop-downs: our own arrow, with room around it, instead of the one jammed at the edge. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8ca3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 1rem;
 }
