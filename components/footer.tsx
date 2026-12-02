@@ -1,6 +1,6 @@
 import { BigName } from "@/components/big-name";
 import { Logo } from "@/components/logo";
-import { APP_URL } from "@/lib/config";
+import { APP_URL, AUTHOR_URL } from "@/lib/config";
 import { INFO_PAGES, shortTitle } from "@/lib/content";
 
 const pagesOf = (slugs: string[]) =>
@@ -23,7 +23,8 @@ const GROUPS = [
   { title: "Legal", links: pagesOf(["privacy", "terms", "cookies", "acceptable-use"]) },
 ];
 
-export function Footer() {
+/** `credit` adds the "Built by" line; only the landing page asks for it, the info pages leave it off. */
+export function Footer({ credit = false }: { credit?: boolean }) {
   return (
     <footer className="overflow-hidden border-t border-line">
       <div className="shell grid gap-10 py-12 sm:grid-cols-3 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
@@ -48,7 +49,22 @@ export function Footer() {
           </nav>
         ))}
       </div>
-      <div className="shell border-t border-line py-5 text-sm text-muted">© {new Date().getFullYear()} JustLink. All rights reserved.</div>
+      <div className="shell flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-line py-5 text-sm text-muted">
+        <p>© {new Date().getFullYear()} JustLink. All rights reserved.</p>
+        {credit && (
+          <p>
+            Built by{" "}
+            <a
+              href={AUTHOR_URL}
+              target="_blank"
+              rel="noopener"
+              className="font-medium text-ink/80 transition-[color] hover:text-primary"
+            >
+              ayushsagar
+            </a>
+          </p>
+        )}
+      </div>
 
       {/* The last thing on the page, standing on its bottom edge. */}
       <div className="shell name-track pt-2">
