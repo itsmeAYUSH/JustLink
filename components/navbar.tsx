@@ -6,9 +6,9 @@ import { Logo } from "@/components/logo";
 import { APP_URL } from "@/lib/config";
 
 const LINKS = [
-  { href: "#demo", label: "Demo" },
-  { href: "#features", label: "Features" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#demo", label: "Demo" },
+  { href: "/#features", label: "Features" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 /** A solid white bar, with a three-colour line that fills as the page is read. */
@@ -46,7 +46,7 @@ export function Navbar() {
       }`}
     >
       <div className="shell flex h-[4.5rem] items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
-        <a href="#top" aria-label="JustLink home" className="group justify-self-start py-2">
+        <a href="/#top" aria-label="JustLink home" className="group justify-self-start py-2">
           <Logo />
         </a>
 

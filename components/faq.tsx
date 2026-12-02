@@ -3,13 +3,8 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Reveal } from "@/components/ui/reveal";
+import { FAQS } from "@/lib/seo";
 
-const FAQS = [
-  { q: "Can I bring my bookmarks?", a: "Yes, from the major browsers, Raindrop, Pocket, linkding or a list of URLs." },
-  { q: "How private are locked folders?", a: "The database hides them until you enter your PIN. It isn’t encryption." },
-  { q: "Do I need the extension?", a: "No. It just makes saving quicker in Chrome and Edge." },
-  { q: "Can I take my links out?", a: "Any time, as HTML or JSON." },
-];
 
 export function FAQ() {
   const [open, setOpen] = useState<number | null>(null);
