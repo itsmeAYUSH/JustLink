@@ -23,3 +23,6 @@ pnpm-debug.log*
 # System
 .DS_Store
 *.pem
+
+# TypeScript
+*.tsbuildinfo

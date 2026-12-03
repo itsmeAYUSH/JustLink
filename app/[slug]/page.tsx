@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InfoView } from "@/components/info-view";
 import { INFO_BY_SLUG, INFO_PAGES } from "@/lib/content";
+import { SITE_NAME } from "@/lib/seo";
 
 export const dynamicParams = false;
 
@@ -16,8 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: page.title,
     description: page.description,
     alternates: { canonical: `/${page.slug}` },
-    openGraph: { title: `${page.title} · JustLink`, description: page.description, url: `/${page.slug}` },
-    twitter: { title: `${page.title} · JustLink`, description: page.description },
+    openGraph: { title: `${page.title} · ${SITE_NAME}`, description: page.description, url: `/${page.slug}` },
+    twitter: { title: `${page.title} · ${SITE_NAME}`, description: page.description },
   };
 }
 

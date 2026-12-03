@@ -2,6 +2,7 @@ import { BigName } from "@/components/big-name";
 import { Logo } from "@/components/logo";
 import { APP_URL, AUTHOR_URL } from "@/lib/config";
 import { INFO_PAGES, shortTitle } from "@/lib/content";
+import { TAGLINE } from "@/lib/seo";
 
 const pagesOf = (slugs: string[]) =>
   slugs.flatMap((slug) => {
@@ -32,7 +33,7 @@ export function Footer({ credit = false }: { credit?: boolean }) {
           <a href="/#top" aria-label="Back to top" className="group inline-block py-2">
             <Logo />
           </a>
-          <p className="mt-3 max-w-xs text-sm text-muted">Save every link. Find it in seconds.</p>
+          <p className="mt-3 max-w-xs text-sm text-muted">{TAGLINE}</p>
         </div>
         {GROUPS.map((group) => (
           <nav key={group.title} aria-label={group.title}>

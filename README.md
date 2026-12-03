@@ -2,6 +2,8 @@
 
 Modern, high-performance landing page for **JustLink** — the visual bookmark manager built for speed, privacy, and power users.
 
+This repo holds only the landing page and SEO. The app itself lives in a separate repository; buttons link to it via `NEXT_PUBLIC_APP_URL` (see [Deployment](docs/DEPLOYMENT.md)).
+
 Built with **Next.js 16 (App Router + Turbopack)**, **React 19**, and **Tailwind CSS v4**.
 
 ## What is on the page
